@@ -666,3 +666,11 @@ hongyime/theprawnlearnings:
   homepage: ""
   visibility: private
   topics: []
+
+hongyime/sgPHOC2026:
+  description: "PHSOC V10: SOC investigation agent design pack and GB10 digital-twin build (Phase 1)"
+  homepage: ""
+  visibility: private
+  topics:
+    - no-config-sync
+    - python
