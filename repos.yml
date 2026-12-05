@@ -634,6 +634,7 @@ hongyime/theprawnsplit:
 hongyime/theprawnskills:
   description: ""
   homepage: ""
+  visibility: private
   topics:
     - no-config-sync
 hongyime/sgConnectSphere2026:
