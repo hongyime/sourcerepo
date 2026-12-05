@@ -675,3 +675,11 @@ hongyime/sgPHOC2026:
   topics:
     - no-config-sync
     - python
+
+hongyime/SIEVE:
+  description: "PHSOC V10: SOC investigation agent design pack and GB10 digital-twin build (Phase 1)"
+  homepage: ""
+  visibility: private
+  topics:
+    - no-config-sync
+    - python
