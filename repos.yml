@@ -468,9 +468,10 @@ hongyime/supabasealive:
     - api
     - tool
 hongyime/swiperboxd:
-  description: "Movie discovery web app with frontend, API scripts, tests, and extraction tooling."
-  homepage: ""
+  description: "Swipe through Letterboxd lists to find films you haven't seen; FastAPI on Vercel with Supabase and a Chrome extension."
+  homepage: "https://swiperboxd.vercel.app"
   topics:
+    - no-config-sync
     - javascript
     - python
     - web
