@@ -683,3 +683,8 @@ hongyime/SIEVE:
   topics:
     - no-config-sync
     - python
+
+hongyime/FOUNDRY:
+  description: "Deterministic ATT&CK hunting and coverage engineering with evidence-led findings and candidate detections"
+  homepage: ""
+  topics: []
