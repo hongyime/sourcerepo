@@ -660,7 +660,6 @@ hongyime/shotsift:
 hongyime/upstashalive:
   description: "Cloudflare Worker cron that keeps Upstash Redis free-tier databases alive via periodic writes (sibling of supabasealive)."
   homepage: ""
-  visibility: private
   topics: []
 
 hongyime/theprawnlearnings:
