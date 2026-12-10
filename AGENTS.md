@@ -108,9 +108,13 @@ Memory tools such as cognee or cavemem are optional local aids. Trust
 ## Skill System
 
 Do not assume project-level skills are present in target repositories. The
-current sync intentionally removes `skills/`, `skills-lock.json`, and `docs/`
-from target repos, and `.claude/` remains local-only because it can contain
-session databases and credentials.
+root `skills/` bundle and `skills-lock.json` are retired and no longer
+distributed (see README "Shared skill retirement"); since the preservation
+fix the sync no longer deletes downstream `skills/` or `docs/` trees — it
+preserves unlisted application files. Repos that hand-manage config files
+opt out entirely with the reserved `no-config-sync` topic (listed in
+repos.yml). `.claude/` remains local-only because it can contain session
+databases and credentials.
 
 If a harness has local skills installed, it may use them, but shared repo
 instructions must live in `AGENTS.md` and shared handoff state must live under

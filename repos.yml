@@ -50,6 +50,7 @@ hongyime/ctfsolver:
     - automation
     - tool
     - web
+    - no-config-sync
 hongyime/ctfpawned:
   description: "Browser-only web security puzzle set with sandboxed CTF challenges and defensive walkthroughs."
   homepage: "https://ctfpawned.vercel.app"
@@ -116,6 +117,7 @@ hongyime/FORGE:
     - cli
     - automation
     - tool
+    - no-config-sync
 hongyime/gmailclient:
   description: "Python Gmail client experiment for email API automation."
   homepage: "https://hongyime.github.io/gmailclient/"
