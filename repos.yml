@@ -644,8 +644,6 @@ hongyime/sgConnectSphere2026:
   description: ""
   homepage: "https://sgconnectsphere.vercel.app"
   topics:
-    - no-config-sync
-
 hongyime/adsblocker:
   description: "Pi-hole DNS ad-blocker deployment for the hongyime homelab"
   homepage: ""
@@ -683,9 +681,7 @@ hongyime/SIEVE:
   homepage: ""
   visibility: private
   topics:
-    - no-config-sync
     - python
-
 hongyime/FOUNDRY:
   description: "Deterministic ATT&CK hunting and coverage engineering with evidence-led findings and candidate detections"
   homepage: ""
