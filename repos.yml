@@ -686,3 +686,12 @@ hongyime/FOUNDRY:
   description: "Deterministic ATT&CK hunting and coverage engineering with evidence-led findings and candidate detections"
   homepage: ""
   topics: []
+
+hongyime/sgbustimings:
+  description: "Singapore bus timing tracker: 15-minute all-stops arrival snapshots, history plots, Postgres/Redis/backend + bus.gov.sg-style frontend."
+  homepage: ""
+  topics: []
+hongyime/uniqlosgproducts:
+  description: "UniQlo SG product tracker: daily catalogue, price and stock snapshots with packshot-only photos."
+  homepage: "https://uniqlosgproducts.vercel.app"
+  topics: []
