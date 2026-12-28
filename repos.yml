@@ -695,3 +695,14 @@ hongyime/uniqlosgproducts:
   description: "UniQlo SG product tracker: daily catalogue, price and stock snapshots with packshot-only photos."
   homepage: "https://uniqlosgproducts.vercel.app"
   topics: []
+
+hongyime/healthkaki-pov:
+  description: "healthkaki-pov (migrated)"
+  homepage: ""
+  visibility: private
+  topics: []
+hongyime/procurement-ai-poc:
+  description: "procurement-ai-poc (migrated)"
+  homepage: ""
+  visibility: private
+  topics: []
