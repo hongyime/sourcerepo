@@ -2,9 +2,7 @@
 """Synchronise the local repo workspace without deleting anything.
 
 Scope:
-- hongyime org repos
-- repos owned by the authenticated GitHub user
-- repos where the authenticated user is an explicit collaborator
+- repos owned by hongyime, including forks
 
 This replaces the old root sync script's dangerous pruning behavior. Missing
 repos are cloned. Existing repos are fetched and fast-forwarded only when their
@@ -153,23 +151,10 @@ def paginated(endpoint: str) -> list[dict]:
 
 
 def remote_repos() -> list[dict]:
-    user = authenticated_user()
     repos: dict[str, dict] = {}
 
     for repo in paginated("orgs/hongyime/repos?per_page=100&type=all"):
-        if not repo.get("fork") and not repo.get("disabled"):
-            repos[repo["full_name"]] = repo
-
-    for repo in paginated("user/repos?per_page=100&affiliation=owner,collaborator"):
-        owner = repo.get("owner", {})
-        owner_login = owner.get("login")
-        owner_type = owner.get("type")
-        if repo.get("fork") or repo.get("disabled"):
-            continue
-        if owner_login in {"hongyime", user}:
-            repos[repo["full_name"]] = repo
-            continue
-        if owner_type == "User":
+        if not repo.get("disabled"):
             repos[repo["full_name"]] = repo
 
     return sorted(repos.values(), key=lambda item: item["full_name"].lower())
