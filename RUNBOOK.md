@@ -66,16 +66,6 @@ The template source lives in:
 tools/templates/theprawntemplate/
 ```
 
-Publish it to GitHub with:
-
-```powershell
-cd "X:\01 REPOSITORIES\sourcerepo"
-pwsh -File .\tools\publish_template_repo.ps1
-```
-
-This creates or updates `hongyime/theprawntemplate`, copies the current
-`LICENSE` and `NOTICE`, and marks the GitHub repo as a template repository.
-
 The template is intentionally small. It is for teammates and collaborators to
 start cleanly, not for copying `sourcerepo` internals. Shared workflows, labels,
 security config, and agent policy still come from the normal source sync.

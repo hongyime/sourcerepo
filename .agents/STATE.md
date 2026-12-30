@@ -1,6 +1,6 @@
 # STATE
 
-**Updated:** 2026-11-14 SGT
+**Updated:** 2026-12-30 SGT
 **By:** antigravity
 **Branch:** `main`
 
@@ -32,3 +32,5 @@ Fleet Sync Reliability & Security Repair, portfolio retirement, and live product
 ## Next steps
 
 - None. All audit items, code pushes, and remote dispatch verifications are fully complete.
+
+- 2026-12-30: P0 containment (Bryan GO CONTAIN): sync-repo-settings schedule + propagate-secrets job removed, summary.yml + SYNC_ITEMS entry removed, publish_template_repo.ps1 + RUNBOOK ref removed. Workflow disabled manually on GitHub.
