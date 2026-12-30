@@ -27,7 +27,7 @@ COVERAGE_RE = re.compile(
 
 def git(*args):
     return subprocess.run(["git", "-c", "core.quotepath=false", *args],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, errors="replace")
 
 
 def is_test_path(path):

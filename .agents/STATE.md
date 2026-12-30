@@ -24,7 +24,7 @@
   `reusable-ui.yml` (impeccable 4.9.0 + Playwright), `reusable-ci.yml`
   (gitleaks/conflict/large-file/test-detect/anti-weakening/strict/green),
   `reusable-approve-green.yml` (maintainer green promotion) added;
-  tagged `v1.0.1`, rolling `v1` moved to match.
+  tagged `v1.0.1` (anti-weakening binary-file fix `v1.0.2`), rolling `v1` moved to match.
 
 ## INFERRED
 

@@ -127,6 +127,14 @@ class AntiWeakeningTests(unittest.TestCase):
         self.assertIn("@pytest.mark.skip", result.stdout)
         self.assertIn(".skip(", result.stdout)
 
+    def test_binary_file_does_not_crash(self):
+        target = self.repo.path / "bun.lockb"
+        target.write_bytes(b"\x00\x80\xff binary lockfile \x80\x81")
+        self.repo.git("add", "bun.lockb")
+        self.repo.git("commit", "-qm", "binary")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_workflow_edit_fails(self):
         self.repo.write(".github/workflows/ci.yml", "name: ci-changed\n")
         self.repo.commit_all("workflow")
