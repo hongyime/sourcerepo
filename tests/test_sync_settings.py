@@ -116,18 +116,12 @@ class SyncSettings(unittest.TestCase):
         self.assertEqual(result["calls"], [])
         self.assertTrue(result["failures"])
 
-    def test_all_mutating_jobs_are_owner_guarded_and_secret_scope_is_owned(self):
+    def test_all_mutating_jobs_are_owner_guarded_and_secret_propagation_stays_deleted(self):
         for job in WORKFLOW["jobs"].values():
             self.assertEqual(job["if"], "github.repository_owner == 'hongyime'")
-        secret_step = next(s["run"] for s in WORKFLOW["jobs"]["propagate-secrets"]["steps"] if "gh secret set" in s.get("run", ""))
-        self.assertNotIn("user/repos", secret_step)
-        self.assertIn('orgs/hongyime/repos?', secret_step)
-        self.assertIn('bryanseah234/bryanseah234', secret_step)
-        self.assertIn('bryanseah234/bryanseah234.github.io', secret_step)
-        self.assertIn('^hongyime/[A-Za-z0-9_.-]+$', secret_step)
-        self.assertIn('.fork==false', secret_step)
-        # Query assignment must finish before the mutation loop begins.
-        self.assertLess(secret_step.index('REPOS="$('), secret_step.index('while IFS='))
+        self.assertNotIn("propagate-secrets", WORKFLOW["jobs"])
+        workflow_text = (ROOT / ".github/workflows/sync-repo-settings.yml").read_text(encoding="utf-8")
+        self.assertNotIn("gh secret set", workflow_text)
 
 
 if __name__ == "__main__":

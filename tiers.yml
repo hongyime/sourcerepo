@@ -147,3 +147,76 @@ standard:
   - hongyime/FOUNDRY
   - hongyime/sgbustimings
   - hongyime/uniqlosgproducts
+
+# Software-factory tiers (2026-12-30), nested so SHELL compliance/reconcile
+# keep reading only external/archived/showcase/standard above.
+# Live non-fork non-archived hongyime repos: 62 (prompt said 61; theprawnmuse
+# is the extra). Rule: sgConnectSphere2026 = team-safe (team repo);
+# private repos = excluded (theprawnfleet/theprawnlearnings/theprawnmuse/
+# theprawnskills + private POCs); remaining public owned = owned-strict.
+factory_tiers:
+  owned-strict:
+    - hongyime/anywheelsQR2020
+    - hongyime/ctfpawned
+    - hongyime/dejavista
+    - hongyime/facetracker
+    - hongyime/FORGE
+    - hongyime/FOUNDRY
+    - hongyime/gmaplists
+    - hongyime/musicstream
+    - hongyime/nanyangNightStudy2020
+    - hongyime/pairpeers
+    - hongyime/patreonalive
+    - hongyime/piixesicons
+    - hongyime/playsplendor
+    - hongyime/pocketclawd
+    - hongyime/pokemoncards
+    - hongyime/pokemonpacks
+    - hongyime/rainbowchess
+    - hongyime/ramenreviews
+    - hongyime/sgAveroTech2021
+    - hongyime/sgBusLaoBu2021
+    - hongyime/sgbustimings
+    - hongyime/sgCampusCore2026
+    - hongyime/sgCarParks2020
+    - hongyime/sgCertWatch2026
+    - hongyime/sgNRIC2003
+    - hongyime/sgNRICgenerator65
+    - hongyime/sgPayNowQR65
+    - hongyime/sgSchools2020
+    - hongyime/sgSHIOK2026
+    - hongyime/sgStyleSnap2025
+    - hongyime/shotsift
+    - hongyime/smucourses
+    - hongyime/smuseats
+    - hongyime/spritescavenger
+    - hongyime/swiperboxd
+    - hongyime/theprawnfeeds
+    - hongyime/theprawngame
+    - hongyime/theprawnhome
+    - hongyime/theprawnprojects
+    - hongyime/theprawnredirects
+    - hongyime/theprawnsource
+    - hongyime/theprawnsplit
+    - hongyime/theprawnstatus
+    - hongyime/theprawnsurprise
+    - hongyime/theprawntemplate
+    - hongyime/ticketremaster-b
+    - hongyime/ticketremaster-f
+    - hongyime/unifiedanalyzer
+    - hongyime/unifiedcollector
+    - hongyime/uniqlosgproducts
+    - hongyime/upstashalive
+    - hongyime/validateNRIC2020
+  team-safe:
+    - hongyime/sgConnectSphere2026
+  excluded:
+    - hongyime/adsblocker
+    - hongyime/healthkaki-pov
+    - hongyime/procurement-ai-poc
+    - hongyime/SIEVE
+    - hongyime/supabasealive
+    - hongyime/theprawnfleet
+    - hongyime/theprawnlearnings
+    - hongyime/theprawnmuse
+    - hongyime/theprawnskills

@@ -1,8 +1,10 @@
-# Per-repo metadata for sourcerepo sync and SHELL compliance.
+# Per-repo metadata for theprawnsource sync and SHELL compliance.
+# factory_tier/allow_no_tests: software-factory registry (2026-12-30). factory_tier is set on live non-fork hongyime repos; allow_no_tests true only on the 9 testless repos.
 # description/homepage are applied only when non-empty.
 # visibility defaults to public; set visibility: private only for intentional private repos.
 # topics must come from topics.yml; keep-lfs and no-config-sync are reserved sync-control topics.
 bryanseah234/bryanseah234:
+  allow_no_tests: false
   description: "GitHub profile repository for public project metadata and account-level documentation."
   homepage: "https://bryanseah234.github.io/bryanseah234/"
   topics:
@@ -10,6 +12,7 @@ bryanseah234/bryanseah234:
     - static-site
     - web
 bryanseah234/bryanseah234.github.io:
+  allow_no_tests: false
   description: "Static GitHub Pages site with small HTML demos and public portfolio pages."
   homepage: "https://bryanseah234.github.io/"
   topics:
@@ -18,6 +21,8 @@ bryanseah234/bryanseah234.github.io:
     - web
     - javascript
 hongyime/anywheelsQR2020:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Python scripts for generating Anywheel Singapore bike QR code datasets."
   homepage: "https://hongyime.github.io/anywheelsQR2020/"
   topics:
@@ -26,6 +31,7 @@ hongyime/anywheelsQR2020:
     - singapore
     - tool
 hongyime/attackpassword:
+  allow_no_tests: false
   description: "Educational Python password attack demos for brute-force and dictionary techniques."
   homepage: "https://hongyime.github.io/attackpassword/"
   topics:
@@ -34,6 +40,7 @@ hongyime/attackpassword:
     - tool
     - automation
 hongyime/chromedino:
+  allow_no_tests: false
   description: "JavaScript automation snippet for the Chrome Dino runner game."
   homepage: "https://hongyime.github.io/chromedino/"
   topics:
@@ -42,6 +49,7 @@ hongyime/chromedino:
     - automation
     - web
 hongyime/ctfsolver:
+  allow_no_tests: false
   description: "Streamlit and MCP harness for running AI agents against CTFd challenges in Docker sandboxes."
   homepage: ""
   topics:
@@ -52,6 +60,8 @@ hongyime/ctfsolver:
     - web
     - no-config-sync
 hongyime/ctfpawned:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Browser-only web security puzzle set with sandboxed CTF challenges and defensive walkthroughs."
   homepage: "https://ctfpawned.vercel.app"
   topics:
@@ -60,6 +70,8 @@ hongyime/ctfpawned:
     - static-site
     - tool
 hongyime/dejavista:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Chrome extension that tracks fashion browsing history and recommends outfits with AI."
   homepage: ""
   topics:
@@ -69,6 +81,7 @@ hongyime/dejavista:
     - supabase
     - web
 hongyime/emailvalidate:
+  allow_no_tests: false
   description: "Python utility for validating email address formats from the command line."
   homepage: "https://hongyime.github.io/emailvalidate/"
   topics:
@@ -77,6 +90,7 @@ hongyime/emailvalidate:
     - tool
     - automation
 hongyime/emailverification:
+  allow_no_tests: false
   description: "TypeScript email verification utility with source code under src."
   homepage: "https://hongyime.github.io/emailverification/"
   topics:
@@ -85,6 +99,7 @@ hongyime/emailverification:
     - automation
     - web
 hongyime/englishDefinitions2021:
+  allow_no_tests: false
   description: "Python extractor for turning English definition text into CSV output."
   homepage: "https://hongyime.github.io/englishDefinitions2021/"
   topics:
@@ -93,6 +108,7 @@ hongyime/englishDefinitions2021:
     - education
     - tool
 hongyime/englishwords:
+  allow_no_tests: false
   description: "Python utility for working with English word lists."
   homepage: "https://hongyime.github.io/englishwords/"
   topics:
@@ -101,6 +117,8 @@ hongyime/englishwords:
     - education
     - tool
 hongyime/facetracker:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Local FastAPI face search engine for indexing and searching private photo and video collections."
   homepage: ""
   topics:
@@ -110,6 +128,8 @@ hongyime/facetracker:
     - tool
     - web
 hongyime/FORGE:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python toolkit with CLI scripts, services, migrations, and tests; fuller purpose unclear."
   homepage: ""
   topics:
@@ -119,6 +139,7 @@ hongyime/FORGE:
     - tool
     - no-config-sync
 hongyime/gmailclient:
+  allow_no_tests: false
   description: "Python Gmail client experiment for email API automation."
   homepage: "https://hongyime.github.io/gmailclient/"
   topics:
@@ -127,6 +148,8 @@ hongyime/gmailclient:
     - automation
     - tool
 hongyime/gmaplists:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite and extension project for working with Google Maps list data."
   homepage: "https://hongyime.github.io/gmaplists/"
   topics:
@@ -135,6 +158,7 @@ hongyime/gmaplists:
     - web
     - tool
 hongyime/infinityTabs2020:
+  allow_no_tests: false
   description: "Batch-file demo that repeatedly opens tabs for browser stress testing."
   homepage: "https://hongyime.github.io/infinityTabs2020/"
   topics:
@@ -142,6 +166,7 @@ hongyime/infinityTabs2020:
     - tool
     - web
 hongyime/keyLogger2020:
+  allow_no_tests: false
   description: "Educational Python keyboard event logger demo."
   homepage: "https://hongyime.github.io/keyLogger2020/"
   topics:
@@ -149,6 +174,8 @@ hongyime/keyLogger2020:
     - education
     - tool
 hongyime/musicstream:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Self-hosted music pipeline for syncing Spotify libraries to Plex with downloads and scrobbling."
   homepage: ""
   topics:
@@ -158,6 +185,8 @@ hongyime/musicstream:
     - data
     - tool
 hongyime/nanyangNightStudy2020:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Python web app experiment for Nanyang night study camera/status tracking."
   homepage: "https://hongyime.github.io/nanyangNightStudy2020/"
   topics:
@@ -166,6 +195,7 @@ hongyime/nanyangNightStudy2020:
     - web
     - education
 hongyime/networkScan2020:
+  allow_no_tests: false
   description: "Python network scanning utility using scapy."
   homepage: "https://hongyime.github.io/networkScan2020/"
   topics:
@@ -174,6 +204,7 @@ hongyime/networkScan2020:
     - tool
     - automation
 hongyime/nusnetID2021:
+  allow_no_tests: false
   description: "Python generator for NUSNET-style identifier data."
   homepage: ""
   topics:
@@ -182,6 +213,7 @@ hongyime/nusnetID2021:
     - data
     - tool
 hongyime/omegleFinder2021:
+  allow_no_tests: false
   description: "JavaScript Omegle IP finder experiment."
   homepage: "https://hongyime.github.io/omegleFinder2021/"
   topics:
@@ -190,6 +222,8 @@ hongyime/omegleFinder2021:
     - tool
     - automation
 hongyime/patreonalive:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python keep-alive helper for Patreon-related automation."
   homepage: ""
   topics:
@@ -198,6 +232,8 @@ hongyime/patreonalive:
     - api
     - tool
 hongyime/piixesicons:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python scraper for downloading icon image assets."
   homepage: ""
   topics:
@@ -206,6 +242,7 @@ hongyime/piixesicons:
     - data
     - tool
 hongyime/playchess:
+  allow_no_tests: false
   description: "Python chess game project with installer, move logs, and tests."
   homepage: "https://hongyime.github.io/playchess/"
   topics:
@@ -214,6 +251,8 @@ hongyime/playchess:
     - tool
     - web
 hongyime/playsplendor:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Java Splendor board game implementation with browser test harness and rules documentation."
   homepage: "https://hongyime.github.io/playsplendor/"
   topics:
@@ -222,6 +261,8 @@ hongyime/playsplendor:
     - web
     - education
 hongyime/pocketclawd:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Personal Claude assistant platform with TypeScript app, orchestration, and deployment tooling."
   homepage: ""
   topics:
@@ -231,6 +272,8 @@ hongyime/pocketclawd:
     - tool
     - web
 hongyime/pokemoncards:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python scraper for Pokemon card and set metadata."
   homepage: ""
   topics:
@@ -239,6 +282,8 @@ hongyime/pokemoncards:
     - automation
     - tool
 hongyime/pokemonpacks:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React Pokemon pack-opening simulator."
   homepage: "https://hongyime.github.io/pokemonpacks/"
   topics:
@@ -247,6 +292,7 @@ hongyime/pokemonpacks:
     - game
     - web
 hongyime/pythoncrash:
+  allow_no_tests: false
   description: "Small Python crash-course exercises split across numbered scripts."
   homepage: "https://hongyime.github.io/pythoncrash/"
   topics:
@@ -254,6 +300,8 @@ hongyime/pythoncrash:
     - education
     - tool
 hongyime/rainbowchess:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python web chess variant with move history and static assets."
   homepage: "https://hongyime.github.io/rainbowchess/"
   topics:
@@ -262,6 +310,8 @@ hongyime/rainbowchess:
     - flask
     - web
 hongyime/ramenreviews:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Flask ramen review app backed by ratings data and a local database."
   homepage: "https://hongyime.github.io/ramenreviews/"
   topics:
@@ -270,6 +320,7 @@ hongyime/ramenreviews:
     - data
     - web
 hongyime/removeaudio:
+  allow_no_tests: false
   description: "Python utility for removing audio tracks from media files."
   homepage: "https://hongyime.github.io/removeaudio/"
   topics:
@@ -278,6 +329,7 @@ hongyime/removeaudio:
     - automation
     - tool
 hongyime/renamephotos:
+  allow_no_tests: false
   description: "Python script for batch-renaming photo files."
   homepage: "https://hongyime.github.io/renamephotos/"
   topics:
@@ -286,6 +338,7 @@ hongyime/renamephotos:
     - automation
     - tool
 hongyime/safeEntry2020:
+  allow_no_tests: false
   description: "Python SafeEntry-style QR and image generation experiment."
   homepage: "https://hongyime.github.io/safeEntry2020/"
   topics:
@@ -294,6 +347,7 @@ hongyime/safeEntry2020:
     - tool
     - automation
 hongyime/searchIG2020:
+  allow_no_tests: false
   description: "Python Instagram profile search and scraping experiment."
   homepage: "https://hongyime.github.io/searchIG2020/"
   topics:
@@ -302,6 +356,8 @@ hongyime/searchIG2020:
     - data
     - tool
 hongyime/sgAveroTech2021:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Singapore Avero Tech data scripts for image retrieval and MD5 sample generation."
   homepage: "https://hongyime.github.io/sgAveroTech2021/"
   topics:
@@ -310,6 +366,8 @@ hongyime/sgAveroTech2021:
     - singapore
     - automation
 hongyime/sgBusLaoBu2021:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Singapore bus fare and transport web app with Python backend and data files."
   homepage: "https://hongyime.github.io/sgBusLaoBu2021/"
   topics:
@@ -319,6 +377,8 @@ hongyime/sgBusLaoBu2021:
     - data
     - web
 hongyime/sgCertWatch2026:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Design docs for a Singapore-focused Certificate Transparency monitoring dashboard."
   homepage: ""
   topics:
@@ -328,6 +388,8 @@ hongyime/sgCertWatch2026:
     - automation
     - tool
 hongyime/sgCampusCore2026:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Next.js and Convex campus issue-reporting network for SMU."
   homepage: ""
   topics:
@@ -337,6 +399,8 @@ hongyime/sgCampusCore2026:
     - singapore
     - web
 hongyime/sgCarParks2020:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python web app for Singapore HDB car park information."
   homepage: "https://hongyime.github.io/sgCarParks2020/"
   topics:
@@ -346,6 +410,8 @@ hongyime/sgCarParks2020:
     - data
     - web
 hongyime/sgNRIC2003:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python scripts and generated outputs for Singapore NRIC datasets."
   homepage: "https://hongyime.github.io/sgNRIC2003/"
   topics:
@@ -354,6 +420,8 @@ hongyime/sgNRIC2003:
     - singapore
     - tool
 hongyime/sgNRICgenerator65:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Flask and CLI utilities for generating Singapore NRIC barcodes."
   homepage: "https://hongyime.github.io/sgNRICgenerator65/"
   topics:
@@ -363,6 +431,7 @@ hongyime/sgNRICgenerator65:
     - tool
     - web
 hongyime/sgNumbers2020:
+  allow_no_tests: false
   description: "Python generator for Singapore number datasets."
   homepage: "https://hongyime.github.io/sgNumbers2020/"
   topics:
@@ -371,6 +440,8 @@ hongyime/sgNumbers2020:
     - singapore
     - tool
 hongyime/sgPayNowQR65:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python utility for generating Singapore PayNow QR codes."
   homepage: ""
   topics:
@@ -379,6 +450,7 @@ hongyime/sgPayNowQR65:
     - automation
     - tool
 hongyime/sgPhoneNumbers65:
+  allow_no_tests: false
   description: "Python generator and checker for Singapore phone number datasets."
   homepage: "https://hongyime.github.io/sgPhoneNumbers65/"
   topics:
@@ -387,6 +459,7 @@ hongyime/sgPhoneNumbers65:
     - singapore
     - tool
 hongyime/sgPostalCodes2017:
+  allow_no_tests: false
   description: "Singapore postal code data extraction scripts and output files."
   homepage: "https://hongyime.github.io/sgPostalCodes2017/"
   topics:
@@ -395,6 +468,8 @@ hongyime/sgPostalCodes2017:
     - singapore
     - tool
 hongyime/sgSchools2020:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Static Singapore schools dataset and map page."
   homepage: "https://hongyime.github.io/sgSchools2020/"
   topics:
@@ -403,6 +478,8 @@ hongyime/sgSchools2020:
     - education
     - static-site
 hongyime/sgSHIOK2026:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python pipeline and web assets for the S.H.I.O.K. Singapore index."
   homepage: ""
   topics:
@@ -411,6 +488,8 @@ hongyime/sgSHIOK2026:
     - singapore
     - web
 hongyime/sgStyleSnap2025:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "TypeScript web app for Singapore style snapshots with database and test assets."
   homepage: "https://hongyime.github.io/sgStyleSnap2025/"
   topics:
@@ -419,6 +498,7 @@ hongyime/sgStyleSnap2025:
     - singapore
     - data
 hongyime/sgWerkzPhotography2021:
+  allow_no_tests: false
   description: "Python image retrieval scripts for Singapore Werkz Photography data."
   homepage: ""
   topics:
@@ -427,6 +507,8 @@ hongyime/sgWerkzPhotography2021:
     - singapore
     - data
 hongyime/smucourses:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Enhanced SMU course catalog with data pipeline scripts and web frontend."
   homepage: ""
   topics:
@@ -435,6 +517,8 @@ hongyime/smucourses:
     - web
     - tool
 hongyime/smuseats:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React app for SMU seat and floorplan workflows."
   homepage: ""
   topics:
@@ -443,6 +527,8 @@ hongyime/smuseats:
     - singapore
     - web
 hongyime/theprawnsource:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Central automation hub for syncing repository standards and compliance checks across owned repos."
   homepage: ""
   topics:
@@ -451,6 +537,8 @@ hongyime/theprawnsource:
     - python
     - tool
 hongyime/spritescavenger:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Next.js Sprite Scavenger web app with tests and static assets."
   homepage: ""
   topics:
@@ -460,6 +548,8 @@ hongyime/spritescavenger:
     - game
     - web
 hongyime/supabasealive:
+  factory_tier: excluded
+  allow_no_tests: false
   description: "Cloudflare Worker cron that keeps Supabase projects awake with scheduled database pings."
   homepage: ""
   visibility: private
@@ -470,6 +560,8 @@ hongyime/supabasealive:
     - api
     - tool
 hongyime/swiperboxd:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Swipe through Letterboxd lists to find films you haven't seen; FastAPI on Vercel with Supabase and a Chrome extension."
   homepage: "https://swiperboxd.vercel.app"
   topics:
@@ -480,6 +572,8 @@ hongyime/swiperboxd:
     - api
     - tool
 hongyime/theprawnfeeds:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "RSS reader web app with Python API, feed configuration, and static frontend assets."
   homepage: "https://hongyime.github.io/theprawnfeeds/"
   topics:
@@ -489,6 +583,8 @@ hongyime/theprawnfeeds:
     - api
     - tool
 hongyime/theprawngame:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React game project for The Prawn Organisation."
   homepage: ""
   topics:
@@ -498,6 +594,8 @@ hongyime/theprawngame:
     - web
     - portfolio
 hongyime/theprawnhome:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React home site for The Prawn Organisation."
   homepage: ""
   topics:
@@ -506,6 +604,7 @@ hongyime/theprawnhome:
     - portfolio
     - web
 hongyime/theprawnhunter:
+  allow_no_tests: false
   description: "Self-hosted OSINT monitoring pipeline with API, database, and frontend components."
   homepage: ""
   topics:
@@ -515,6 +614,8 @@ hongyime/theprawnhunter:
     - web
     - api
 hongyime/theprawnprojects:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React portfolio projects site for The Prawn Organisation."
   homepage: ""
   topics:
@@ -523,6 +624,8 @@ hongyime/theprawnprojects:
     - portfolio
     - web
 hongyime/theprawnredirects:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Static redirect site for The Prawn Organisation links."
   homepage: ""
   topics:
@@ -531,6 +634,8 @@ hongyime/theprawnredirects:
     - web
     - tool
 hongyime/theprawnstatus:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React dashboard for Prawn deployment uptime and SHELL compliance health."
   homepage: "https://theprawnstatus.vercel.app"
   topics:
@@ -541,6 +646,8 @@ hongyime/theprawnstatus:
     - github-actions
     - vercel
 hongyime/theprawnsurprise:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Vite React surprise page for The Prawn Organisation."
   homepage: ""
   topics:
@@ -549,6 +656,8 @@ hongyime/theprawnsurprise:
     - portfolio
     - web
 hongyime/theprawntemplate:
+  factory_tier: owned-strict
+  allow_no_tests: true
   description: "Compliant starter template for The Prawn Organisation projects."
   homepage: ""
   topics:
@@ -556,6 +665,8 @@ hongyime/theprawntemplate:
     - github-actions
     - tool
 hongyime/ticketremaster-b:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "TicketRemaster backend with services, orchestrators, API gateway, and deployment assets."
   homepage: ""
   topics:
@@ -565,6 +676,8 @@ hongyime/ticketremaster-b:
     - web
     - tool
 hongyime/ticketremaster-f:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "TicketRemaster frontend built with Vite, TypeScript, tests, and Vercel config."
   homepage: ""
   topics:
@@ -573,6 +686,7 @@ hongyime/ticketremaster-f:
     - automation
     - tool
 hongyime/trexrunner:
+  allow_no_tests: false
   description: "Static browser runner game with HTML, CSS, JavaScript, and image assets."
   homepage: "https://hongyime.github.io/trexrunner/"
   topics:
@@ -581,6 +695,8 @@ hongyime/trexrunner:
     - game
     - web
 hongyime/unifiedanalyzer:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python analyzer project with Docker assets, frontend, tests, and planning docs."
   homepage: ""
   topics:
@@ -589,6 +705,8 @@ hongyime/unifiedanalyzer:
     - automation
     - tool
 hongyime/unifiedcollector:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Python collector project with dashboard, models, scripts, tests, and research notes."
   homepage: ""
   topics:
@@ -597,6 +715,8 @@ hongyime/unifiedcollector:
     - automation
     - tool
 hongyime/validateNRIC2020:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Flask and Python utilities for validating Singapore NRIC checksums."
   homepage: "https://hongyime.github.io/validateNRIC2020/"
   topics:
@@ -606,6 +726,7 @@ hongyime/validateNRIC2020:
     - tool
     - web
 hongyime/websiteDOS2019:
+  allow_no_tests: false
   description: "Educational Python request-load script demo for web availability testing."
   homepage: "https://hongyime.github.io/websiteDOS2019/"
   topics:
@@ -614,6 +735,7 @@ hongyime/websiteDOS2019:
     - automation
     - tool
 hongyime/wordleguesser:
+  allow_no_tests: false
   description: "Python Wordle helper using word lists and frequency data."
   homepage: "https://hongyime.github.io/wordleguesser/"
   topics:
@@ -622,6 +744,7 @@ hongyime/wordleguesser:
     - data
     - tool
 hongyime/youtubepublisher:
+  allow_no_tests: false
   description: "JavaScript helper for publishing YouTube drafts with a demo GIF."
   homepage: "https://hongyime.github.io/youtubepublisher/"
   topics:
@@ -631,44 +754,61 @@ hongyime/youtubepublisher:
     - tool
 
 hongyime/theprawnsplit:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: ""
   homepage: "https://theprawnsplit.vercel.app"
   topics: []
 hongyime/theprawnskills:
+  factory_tier: excluded
+  allow_no_tests: false
   description: ""
   homepage: ""
   visibility: private
   topics:
     - no-config-sync
 hongyime/sgConnectSphere2026:
+  factory_tier: team-safe
+  allow_no_tests: false
   description: ""
   homepage: "https://sgconnectsphere.vercel.app"
   topics:
 hongyime/adsblocker:
+  factory_tier: excluded
+  allow_no_tests: true
   description: "Pi-hole DNS ad-blocker deployment for the hongyime homelab"
   homepage: ""
   visibility: private
   topics: []
 hongyime/pairpeers:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "PairPeers — invite-only, friends-vouch-friends dating webapp. Vouched, not swiped."
   homepage: "https://pairpeers.vercel.app"
   topics: []
 hongyime/shotsift:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "ShotSift: edge AI photo culling for event photographers — ASUS UGen AI League entry (Creator AI, Lightning)"
   homepage: ""
   topics: []
 hongyime/upstashalive:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Cloudflare Worker cron that keeps Upstash Redis free-tier databases alive via periodic writes (sibling of supabasealive)."
   homepage: ""
   topics: []
 
 hongyime/theprawnlearnings:
+  factory_tier: excluded
+  allow_no_tests: true
   description: "Harvested learnings from repos Bryan works on — decisions, gotchas, patterns. Filed by the project-transfer skill."
   homepage: ""
   visibility: private
   topics: []
 
 hongyime/sgPHOC2026:
+  allow_no_tests: false
   description: "PHSOC V10: SOC investigation agent design pack and GB10 digital-twin build (Phase 1)"
   homepage: ""
   visibility: private
@@ -677,21 +817,65 @@ hongyime/sgPHOC2026:
     - python
 
 hongyime/SIEVE:
+  factory_tier: excluded
+  allow_no_tests: false
   description: "PHSOC V10: SOC investigation agent design pack and GB10 digital-twin build (Phase 1)"
   homepage: ""
   visibility: private
   topics:
     - python
 hongyime/FOUNDRY:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Deterministic ATT&CK hunting and coverage engineering with evidence-led findings and candidate detections"
   homepage: ""
   topics: []
 
 hongyime/sgbustimings:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "Singapore bus timing tracker: 15-minute all-stops arrival snapshots, history plots, Postgres/Redis/backend + bus.gov.sg-style frontend."
   homepage: ""
   topics: []
 hongyime/uniqlosgproducts:
+  factory_tier: owned-strict
+  allow_no_tests: false
   description: "UniQlo SG product tracker: daily catalogue, price and stock snapshots with packshot-only photos."
   homepage: "https://uniqlosgproducts.vercel.app"
   topics: []
+
+hongyime/procurement-ai-poc:
+  factory_tier: excluded
+  allow_no_tests: false
+  description: ""
+  homepage: ""
+  visibility: private
+  topics:
+    - no-config-sync
+
+hongyime/healthkaki-pov:
+  factory_tier: excluded
+  allow_no_tests: false
+  description: ""
+  homepage: ""
+  visibility: private
+  topics:
+    - no-config-sync
+
+hongyime/theprawnfleet:
+  factory_tier: excluded
+  allow_no_tests: false
+  description: "Fleet catalog, host identity rendering, and prawn-doctor checks for Bryan machines."
+  homepage: ""
+  visibility: private
+  topics:
+    - no-config-sync
+
+hongyime/theprawnmuse:
+  factory_tier: excluded
+  allow_no_tests: false
+  description: "Git-versioned Muse brain: memory topics, custom skills, scripts, hooks, and tests."
+  homepage: ""
+  visibility: private
+  topics:
+    - no-config-sync

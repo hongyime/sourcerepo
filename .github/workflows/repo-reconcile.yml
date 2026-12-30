@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python tools/reconcile_repos.py \
+          python3 tools/reconcile_repos.py \
             --org-owner "$GITHUB_REPOSITORY_OWNER" \
             --write \
             --report .github/repo-reconcile-summary.txt

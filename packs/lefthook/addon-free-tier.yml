@@ -1,0 +1,19 @@
+# Addon Free-Tier (opt-in): fail on accidental paid-tier config patterns.
+# Override a deliberate paid tier with PRAWN_ALLOW_PAID_TIER=1.
+pre-commit:
+  commands:
+    paid-tier-scan:
+      run: |
+        if [ "${PRAWN_ALLOW_PAID_TIER:-}" = "1" ]; then
+          echo "addon-free-tier: PRAWN_ALLOW_PAID_TIER=1; skipping"
+          exit 0
+        fi
+        files="$(git ls-files --cached --others --exclude-standard | grep -E '\.(toml|ya?ml|json|ini|cfg|env\.example)$' || true)"
+        if [ -z "$files" ]; then
+          echo "addon-free-tier: no config files; skipping"
+          exit 0
+        fi
+        if printf '%s\n' "$files" | xargs grep -nEi '(plan|tier)[[:space:]]*[:=][[:space:]]*["'"'"']?(pro|paid|premium|enterprise)\b|paid_tier|enable_billing[[:space:]]*[:=][[:space:]]*true' 2>/dev/null; then
+          echo "addon-free-tier: paid-tier config pattern found (PRAWN_ALLOW_PAID_TIER=1 if deliberate)" >&2
+          exit 1
+        fi

@@ -1,0 +1,189 @@
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+
+
+def augmented_env():
+    env = dict(os.environ)
+    local_bin = str(Path.home() / ".local" / "bin")
+    env["PATH"] = local_bin + os.pathsep + env.get("PATH", "")
+    return env
+
+
+ENV = augmented_env()
+HAS_AST_GREP = shutil.which("ast-grep", path=ENV["PATH"]) is not None
+
+
+class TempRepo:
+    def __init__(self):
+        self._tmp = tempfile.TemporaryDirectory(prefix="prawn-factory-gates-")
+        self.path = Path(self._tmp.name)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.invalid")
+
+    def cleanup(self):
+        self._tmp.cleanup()
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.path, env=ENV,
+                              capture_output=True, text=True, check=True)
+
+    def write(self, rel, content):
+        target = self.path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        return target
+
+    def commit_all(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-qm", message)
+
+    def run_script(self, name, *args):
+        return subprocess.run([str(SCRIPTS / name), *args], cwd=self.path, env=ENV,
+                              capture_output=True, text=True)
+
+
+@unittest.skipUnless(HAS_AST_GREP, "ast-grep not installed")
+class CommentCheckerTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = TempRepo()
+        self.repo.write("seed.txt", "seed\n")
+        self.repo.commit_all("seed")
+
+    def tearDown(self):
+        self.repo.cleanup()
+
+    def staged_result(self, rel, content):
+        self.repo.write(rel, content)
+        self.repo.git("add", rel)
+        return self.repo.run_script("check-no-comments.sh", "--staged")
+
+    def test_ts_line_comment_fails(self):
+        result = self.staged_result("bad.ts", "// bad comment\nconst x = 1;\n")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("bad.ts:1:", result.stdout)
+
+    def test_python_comment_fails(self):
+        result = self.staged_result("bad.py", "# bad comment\nx = 1\n")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("bad.py:1:", result.stdout)
+
+    def test_bash_comment_fails(self):
+        result = self.staged_result("bad.sh", "# bad comment\necho hi\n")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("bad.sh:1:", result.stdout)
+
+    def test_allowed_directives_and_url_pass(self):
+        self.repo.write("good.ts", 'const u = "https://example.com//ok";\n// @ts-expect-error\nconst x = 1;\n')
+        self.repo.write("good.py", "x = 1  # noqa: E501\n")
+        self.repo.write("good.sh", "#!/usr/bin/env bash\necho hi\n")
+        self.repo.git("add", "good.ts", "good.py", "good.sh")
+        result = self.repo.run_script("check-no-comments.sh", "--staged")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class AntiWeakeningTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = TempRepo()
+        self.repo.write("tests/test_x.py",
+                        "def test_a():\n    assert True\n\n\ndef test_b():\n    assert True\n")
+        self.repo.write(".github/workflows/ci.yml", "name: ci\n")
+        self.repo.commit_all("base")
+
+    def tearDown(self):
+        self.repo.cleanup()
+
+    def check(self):
+        return self.repo.run_script("check-anti-weakening.sh", "--block", "--base", "HEAD~1")
+
+    def test_normal_test_added_passes(self):
+        self.repo.write("tests/test_x.py",
+                        "def test_a():\n    assert True\n\n\ndef test_b():\n    assert True\n\n\ndef test_c():\n    assert True\n")
+        self.repo.commit_all("add test")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_deleted_test_fails(self):
+        self.repo.write("tests/test_x.py", "def test_a():\n    assert True\n")
+        self.repo.commit_all("delete test")
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("test count dropped", result.stdout)
+
+    def test_skip_markers_fail(self):
+        self.repo.write("tests/test_x.py",
+                        "import pytest\n\n\ndef test_a():\n    assert True\n\n\n@pytest.mark.skip\ndef test_b():\n    assert True\n")
+        self.repo.write("tests/x.test.ts", 'test.skip("x", () => {});\n')
+        self.repo.commit_all("skip")
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("@pytest.mark.skip", result.stdout)
+        self.assertIn(".skip(", result.stdout)
+
+    def test_workflow_edit_fails(self):
+        self.repo.write(".github/workflows/ci.yml", "name: ci-changed\n")
+        self.repo.commit_all("workflow")
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(".github/workflows/ci.yml", result.stdout)
+
+
+class AgentStateTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = TempRepo()
+
+    def tearDown(self):
+        self.repo.cleanup()
+
+    def check_state(self, lines):
+        self.repo.write(".agents/STATE.md", "\n".join(lines) + "\n")
+        return self.repo.run_script("check-agent-state.sh")
+
+    def test_valid_state_passes(self):
+        lines = ["# STATE", "## VERIFIED", "- x", "## INFERRED", "- x",
+                 "## PENDING", "- x", "## BLOCKED", "- x"] + ["- filler"] * 11
+        self.assertEqual(len(lines), 20)
+        result = self.check_state(lines)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_65_lines_fails(self):
+        lines = ["## VERIFIED", "## INFERRED", "## PENDING", "## BLOCKED"] + ["x"] * 61
+        self.assertEqual(len(lines), 65)
+        result = self.check_state(lines)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("exceeds 60", result.stderr)
+
+    def test_missing_blocked_fails(self):
+        result = self.check_state(["## VERIFIED", "## INFERRED", "## PENDING", "- x"])
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("missing required section BLOCKED", result.stderr)
+
+
+class GreenApprovalTests(unittest.TestCase):
+    def run_validator(self, *args):
+        return subprocess.run([str(SCRIPTS / "check-green-approval-input.sh"), *args],
+                              env=ENV, capture_output=True, text=True)
+
+    def test_valid_sha_and_reason_pass(self):
+        result = self.run_validator("0123456789abcdef0123456789abcdef01234567",
+                                    "manual promotion after review")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_short_sha_fails(self):
+        result = self.run_validator("abc123", "reason")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+
+    def test_blank_reason_fails(self):
+        result = self.run_validator("0123456789abcdef0123456789abcdef01234567", "   ")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

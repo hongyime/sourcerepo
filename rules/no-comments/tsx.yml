@@ -1,0 +1,6 @@
+id: no-comments-tsx
+language: Tsx
+severity: warning
+message: comment not allowed; functional directives are allowlisted by scripts/check-no-comments.sh
+rule:
+  kind: comment

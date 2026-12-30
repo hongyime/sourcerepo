@@ -1,0 +1,13 @@
+id: no-comments-rust-line
+language: Rust
+severity: warning
+message: comment not allowed; functional directives are allowlisted by scripts/check-no-comments.sh
+rule:
+  kind: line_comment
+---
+id: no-comments-rust-block
+language: Rust
+severity: warning
+message: comment not allowed; functional directives are allowlisted by scripts/check-no-comments.sh
+rule:
+  kind: block_comment

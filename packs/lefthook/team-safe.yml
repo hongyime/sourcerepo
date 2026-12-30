@@ -1,0 +1,34 @@
+# Team-Safe Core: committed as lefthook.yml in shared repos.
+# CI re-runs these checks independently; lefthook-local.yml cannot disable them.
+pre-commit:
+  parallel: false
+  commands:
+    verify-binaries:
+      run: |
+        for bin in git gitleaks python3; do
+          command -v "$bin" >/dev/null 2>&1 || { echo "team-safe: required binary missing: $bin" >&2; exit 1; }
+        done
+    gitleaks:
+      run: gitleaks protect --staged --redact
+    large-files:
+      run: |
+        fail=0
+        while IFS= read -r -d '' file; do
+          size="$(git cat-file -s ":$file" 2>/dev/null || echo 0)"
+          if [ "$size" -gt 5242880 ]; then
+            echo "team-safe: staged file over 5 MB: $file ($size bytes)" >&2
+            fail=1
+          fi
+        done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+        exit "$fail"
+    conflict-markers:
+      run: |
+        if git diff --cached -U0 | grep -Eq '^\+(<{7}|>{7})([[:space:]]|$)'; then
+          echo "team-safe: merge-conflict marker in staged changes" >&2
+          git diff --cached -U0 | grep -En '^\+(<{7}|>{7})([[:space:]]|$)' >&2
+          exit 1
+        fi
+pre-push:
+  commands:
+    anti-weakening-warn:
+      run: scripts/check-anti-weakening.sh --warn

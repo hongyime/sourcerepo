@@ -1,0 +1,25 @@
+# Addon Evals (opt-in): repo evals/ suite or property tests when present.
+pre-push:
+  commands:
+    evals:
+      run: |
+        if [ -x evals/run.sh ]; then
+          evals/run.sh
+        elif [ -d evals ] && ls evals/test_*.py >/dev/null 2>&1; then
+          python3 -m unittest discover -s evals
+        elif [ -d evals ]; then
+          echo "addon-evals: evals/ present but no run.sh or test_*.py; skipping"
+        else
+          echo "addon-evals: no evals/ directory; skipping"
+        fi
+    property-tests:
+      run: |
+        if grep -qsE 'hypothesis|fast-check' pyproject.toml package.json 2>/dev/null; then
+          if [ -f package.json ]; then
+            npm test
+          else
+            python3 -m unittest discover -s tests
+          fi
+        else
+          echo "addon-evals: no hypothesis/fast-check dependency; skipping property tests"
+        fi

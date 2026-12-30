@@ -21,16 +21,8 @@ class WorkflowHardeningTests(unittest.TestCase):
         generated = f"description: {json.dumps(description)}\nhomepage: {json.dumps(homepage)}\n"
         self.assertEqual(yaml.safe_load(generated), {"description": description, "homepage": homepage})
 
-    def test_issue_output_uses_an_unpredictable_delimiter(self):
-        workflow = (ROOT / ".github/workflows/summary.yml").read_text(encoding="utf-8")
-        self.assertIn('openssl rand -hex 32', workflow)
-        self.assertNotIn('title<<EOF', workflow)
-        self.assertNotIn('body<<EOF', workflow)
-        delimiter = 'a' * 64
-        issue = 'ordinary text\nEOF\nbody=attacker-controlled'
-        output = f"body<<{delimiter}\n{issue}\n{delimiter}\n"
-        self.assertEqual(output.splitlines()[0], f"body<<{delimiter}")
-        self.assertEqual(output.splitlines()[-1], delimiter)
+    def test_summary_workflow_stays_deleted(self):
+        self.assertFalse((ROOT / ".github/workflows/summary.yml").exists())
 
     def test_private_scorecard_runs_without_publishing_results(self):
         workflow = (ROOT / ".github/workflows/scorecard.yml").read_text(encoding="utf-8")

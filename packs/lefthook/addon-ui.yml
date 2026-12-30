@@ -1,0 +1,21 @@
+# Addon UI (opt-in): impeccable 4.9.0 detector + Playwright when present.
+pre-push:
+  commands:
+    impeccable-detector:
+      run: |
+        if [ -f .agents/skills/impeccable/scripts/detect.mjs ]; then
+          node .agents/skills/impeccable/scripts/detect.mjs .
+        elif [ -f .agent/skills/impeccable/scripts/detect.mjs ]; then
+          node .agent/skills/impeccable/scripts/detect.mjs .
+        elif command -v impeccable >/dev/null 2>&1; then
+          impeccable detect .
+        else
+          echo "addon-ui: impeccable not present; skipping detector"
+        fi
+    playwright:
+      run: |
+        if ls playwright.config.* >/dev/null 2>&1; then
+          npx playwright test
+        else
+          echo "addon-ui: no playwright.config.*; skipping Playwright"
+        fi

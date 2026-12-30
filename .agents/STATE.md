@@ -35,3 +35,4 @@ Fleet Sync Reliability & Security Repair, portfolio retirement, and live product
 
 - 2026-12-30: P0 containment (Bryan GO CONTAIN): sync-repo-settings schedule + propagate-secrets job removed, summary.yml + SYNC_ITEMS entry removed, publish_template_repo.ps1 + RUNBOOK ref removed. Workflow disabled manually on GitHub.
 - 2026-12-30: GitHub repo renamed to `hongyime/theprawnsource` (still public); active internal `hongyime/sourcerepo` references updated; duplicate embedded `tools/templates/theprawntemplate/` skeleton deleted (live template is `hongyime/theprawntemplate`). Sync workflow remains disabled; downstream copies and bare `sourcerepo` managed-marker strings not yet migrated.
+- 2026-12-30: factory gate packs/scripts/rules + registry factory tiers landed (v1.0.0/v1); reusable CI workflows and template upgrade still pending; sync workflow remains disabled.

@@ -85,3 +85,4 @@ Local validation: 16 merge-policy/CI-ownership regression tests pass. Four chang
 - 2026-12-28: workspace sync now covers hongyime repos including forks (owner choice); personal and collaborator repos are no longer synced.
 - 2026-12-30: security containment — GH_PAT propagation job and daily schedule removed from sync-repo-settings; summary workflow and template publish footgun deleted.
 - 2026-12-30: renamed hongyime/sourcerepo to hongyime/theprawnsource (public, Bryan GO); active internal references updated, historical handoff and generated COMPLIANCE.md left for regeneration, duplicate embedded theprawntemplate skeleton deleted.
+- 2026-12-30: factory gate packs/scripts/rules + registry factory tiers tagged v1.0.0/v1; stale summary/propagate-secrets tests converted to absence regressions; repo-reconcile uses python3.

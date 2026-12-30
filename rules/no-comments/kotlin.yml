@@ -1,0 +1,13 @@
+id: no-comments-kotlin-line
+language: Kotlin
+severity: warning
+message: comment not allowed; functional directives are allowlisted by scripts/check-no-comments.sh
+rule:
+  kind: line_comment
+---
+id: no-comments-kotlin-block
+language: Kotlin
+severity: warning
+message: comment not allowed; functional directives are allowlisted by scripts/check-no-comments.sh
+rule:
+  kind: multiline_comment

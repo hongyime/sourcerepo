@@ -1,0 +1,26 @@
+# Personal Strict: Bryan-owned repos only. Generated/cached into untracked
+# lefthook-local.yml by prawn-doctor; never commit this into team repos.
+pre-commit:
+  parallel: false
+  commands:
+    identity-check:
+      run: |
+        python3 - <<'PY'
+        import json, os, pathlib, sys
+        path = pathlib.Path.home() / ".agents" / "identity.json"
+        if not path.is_file():
+            print(f"personal-strict: {path} missing; run prawn-doctor to render identity", file=sys.stderr)
+            sys.exit(1)
+        tier = json.loads(path.read_text()).get("auth_tier")
+        if tier == "lab-readonly" and os.environ.get("PRAWN_ALLOW_READONLY") != "1":
+            print("personal-strict: auth_tier is lab-readonly; refusing commit (PRAWN_ALLOW_READONLY=1 to override)", file=sys.stderr)
+            sys.exit(1)
+        PY
+    no-comments:
+      run: scripts/check-no-comments.sh --staged
+    agent-state:
+      run: scripts/check-agent-state.sh
+pre-push:
+  commands:
+    anti-weakening-block:
+      run: scripts/check-anti-weakening.sh --block
