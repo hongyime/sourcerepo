@@ -150,12 +150,12 @@ they are explicit administration commands, not dependency setup steps.
 
 Sync now (all repos including archived):
 ```bash
-gh workflow run "Sync Repo Settings & General Config to All Repos" --repo hongyime/sourcerepo -f include_archived=true
+gh workflow run "Sync Repo Settings & General Config to All Repos" --repo hongyime/theprawnsource -f include_archived=true
 ```
 
 Merge all open bot PRs across account:
 ```bash
-gh workflow run "Auto-merge Bot PRs" --repo hongyime/sourcerepo
+gh workflow run "Auto-merge Bot PRs" --repo hongyime/theprawnsource
 ```
 
 ## Local sync (X: drive)

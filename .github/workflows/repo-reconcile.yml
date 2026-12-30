@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   reconcile:
-    if: github.repository == 'hongyime/sourcerepo'
+    if: github.repository == 'hongyime/theprawnsource'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

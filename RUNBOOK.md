@@ -60,14 +60,12 @@ description, topics, licence, notice, README, and identity scan are ready.
 
 ## Maintain the Template Repo
 
-The template source lives in:
-
-```text
-tools/templates/theprawntemplate/
-```
+The template source is the separate `hongyime/theprawntemplate` repository.
+The duplicate embedded skeleton formerly at `tools/templates/theprawntemplate/`
+was deleted on 2026-12-30; do not recreate it here.
 
 The template is intentionally small. It is for teammates and collaborators to
-start cleanly, not for copying `sourcerepo` internals. Shared workflows, labels,
+start cleanly, not for copying `theprawnsource` internals. Shared workflows, labels,
 security config, and agent policy still come from the normal source sync.
 
 People who create a repo from the GitHub UI can either open a **New repo
@@ -218,7 +216,7 @@ the value in any repo file.
 GitHub Actions secret:
 
 ```powershell
-gh secret set SHELL_IDENTITY --repo hongyime/sourcerepo
+gh secret set SHELL_IDENTITY --repo hongyime/theprawnsource
 ```
 
 Paste the value only into the `gh secret set` prompt.
@@ -305,13 +303,13 @@ estate.
 Run compliance manually:
 
 ```powershell
-gh workflow run "SHELL Compliance" --repo hongyime/sourcerepo
+gh workflow run "SHELL Compliance" --repo hongyime/theprawnsource
 ```
 
 Run config sync manually:
 
 ```powershell
-gh workflow run "Sync Repo Settings & General Config to All Repos" --repo hongyime/sourcerepo -f include_archived=true
+gh workflow run "Sync Repo Settings & General Config to All Repos" --repo hongyime/theprawnsource -f include_archived=true
 ```
 
 The compliance workflow commits `COMPLIANCE.md` with `[skip ci]` when the report

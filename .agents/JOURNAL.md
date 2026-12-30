@@ -84,3 +84,4 @@ Local validation: 16 merge-policy/CI-ownership regression tests pass. Four chang
 - 2026-11-14: repo-reconcile.yml now auto-merges its PR (squash + delete-branch, after checks pass). Dry-run first: 4 unregistered repos (adsblocker, pairpeers, shotsift, upstashalive) + 23 stale entries kept review-only. Tests: 92 pass (3 PublicationTests fail on this VM only — no `python` binary, only python3; pass with a python shim).
 - 2026-12-28: workspace sync now covers hongyime repos including forks (owner choice); personal and collaborator repos are no longer synced.
 - 2026-12-30: security containment — GH_PAT propagation job and daily schedule removed from sync-repo-settings; summary workflow and template publish footgun deleted.
+- 2026-12-30: renamed hongyime/sourcerepo to hongyime/theprawnsource (public, Bryan GO); active internal references updated, historical handoff and generated COMPLIANCE.md left for regeneration, duplicate embedded theprawntemplate skeleton deleted.

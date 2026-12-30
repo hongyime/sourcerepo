@@ -174,7 +174,7 @@ class PublicationTests(unittest.TestCase):
         self.env = {key: value for key, value in os.environ.items() if key in {'PATH', 'TMP', 'TEMP', 'SYSTEMROOT'}}
         self.env.update({'PATH': str(self.root / 'bin') + os.pathsep + os.environ['PATH'],
             'GIT_CONFIG_GLOBAL': str(self.root / 'gitconfig'), 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_ALLOW_PROTOCOL': 'file',
-            'GIT_TERMINAL_PROMPT': '0', 'GITHUB_REPOSITORY': 'hongyime/sourcerepo', 'GITHUB_REPOSITORY_OWNER': 'hongyime',
+            'GIT_TERMINAL_PROMPT': '0', 'GITHUB_REPOSITORY': 'hongyime/theprawnsource', 'GITHUB_REPOSITORY_OWNER': 'hongyime',
             'DEFAULT_BRANCH': 'main', 'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '2', 'RUNNER_TEMP': str(self.root / 'tmp'),
             'GITHUB_OUTPUT': str(self.output), 'PRAWN_FAKE_PRS': str(self.prs), 'PRAWN_FAKE_LIVE': str(self.live),
             'PRAWN_GH_CALLS': str(self.calls)})
@@ -186,14 +186,14 @@ with open(os.environ['PRAWN_GH_CALLS'], 'a') as stream:
     stream.write(json.dumps(args) + '\\n')
 if os.environ.get('PRAWN_FAKE_API_FAIL') == '1':
     raise SystemExit(71)
-if args == ['api', '--paginate', '--slurp', 'repos/hongyime/sourcerepo/pulls?state=open&per_page=100']:
+if args == ['api', '--paginate', '--slurp', 'repos/hongyime/theprawnsource/pulls?state=open&per_page=100']:
     print(pathlib.Path(os.environ['PRAWN_FAKE_PRS']).read_text())
 elif args == ['api', '--paginate', 'orgs/hongyime/repos?per_page=100']:
     print(pathlib.Path(os.environ['PRAWN_FAKE_LIVE']).read_text())
 elif args[:2] == ['pr', 'create']:
     body = pathlib.Path(args[args.index('--body-file') + 1]).read_text()
     pathlib.Path(os.environ['PRAWN_GH_CALLS'] + '.body').write_text(body)
-    print('https://github.com/hongyime/sourcerepo/pull/1')
+    print('https://github.com/hongyime/theprawnsource/pull/1')
 elif args[:2] == ['pr', 'checks']:
     pass
 elif args[:2] == ['pr', 'merge']:
@@ -236,7 +236,7 @@ else:
         for branch in ('chore/reconcile-repos', 'shell/reconcile-repos', 'chore/reconcile-repos-11-2'):
             with self.subTest(branch=branch):
                 self.output.write_text('')
-                self.prs.write_text(json.dumps([[], [{'head': {'ref': branch, 'repo': {'full_name': 'hongyime/sourcerepo'}}}]]))
+                self.prs.write_text(json.dumps([[], [{'head': {'ref': branch, 'repo': {'full_name': 'hongyime/theprawnsource'}}}]]))
                 result = self.execute()
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn('pending=true', self.output.read_text())

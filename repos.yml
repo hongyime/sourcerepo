@@ -442,7 +442,7 @@ hongyime/smuseats:
     - typescript
     - singapore
     - web
-hongyime/sourcerepo:
+hongyime/theprawnsource:
   description: "Central automation hub for syncing repository standards and compliance checks across owned repos."
   homepage: ""
   topics:

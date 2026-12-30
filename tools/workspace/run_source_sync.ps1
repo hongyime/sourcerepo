@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$repo = "hongyime/sourcerepo"
+$repo = "hongyime/theprawnsource"
 $workflow = "sync-repo-settings.yml"
 $includeArchived = if ($NoArchived) { "false" } else { "true" }
 
