@@ -1,0 +1,62 @@
+# Reusable green approval (opt-in): manually advance the green release
+# branch to a known-good commit on main, e.g. from a workflow_dispatch
+# caller passing commit_sha + reason. Maintainer-only.
+name: Reusable Approve Green
+
+on:
+  workflow_call:
+    inputs:
+      commit_sha:
+        description: Full 40-hex SHA on main to promote to green
+        type: string
+        required: true
+      reason:
+        description: Why this commit is being promoted
+        type: string
+        required: true
+
+jobs:
+  approve-green:
+    name: Approve green
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # contents: write only so the green-branch push can land; checkout
+    # credentials stay persisted for that push.
+    permissions:
+      contents: write
+    env:
+      COMMIT_SHA: ${{ inputs.commit_sha }}
+      REASON: ${{ inputs.reason }}
+      TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Clone factory gates
+        run: git clone --depth 1 --branch v1 https://github.com/hongyime/theprawnsource.git /tmp/theprawnsource
+      - name: Validate inputs
+        run: /tmp/theprawnsource/scripts/check-green-approval-input.sh "$COMMIT_SHA" "$REASON"
+      - name: Verify maintainer
+        run: |
+          if [ "$TRIGGERING_ACTOR" != "bryanseah234" ]; then
+            echo "reusable-approve-green: triggering actor '$TRIGGERING_ACTOR' is not bryanseah234" >&2
+            exit 1
+          fi
+      - name: Verify commit is on main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+            echo "reusable-approve-green: $COMMIT_SHA is not an ancestor of origin/main" >&2
+            exit 1
+          fi
+      - name: Advance green branch
+        run: git push origin "${COMMIT_SHA}:refs/heads/green"
+      - name: Summary
+        run: |
+          {
+            echo "## Green branch advanced"
+            echo ""
+            echo "- Commit: \`$COMMIT_SHA\`"
+            echo "- Reason: $REASON"
+            echo "- Approved by: $TRIGGERING_ACTOR"
+          } >> "$GITHUB_STEP_SUMMARY"

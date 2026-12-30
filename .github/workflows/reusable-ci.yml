@@ -1,0 +1,150 @@
+# Reusable CI (opt-in): calling repos invoke this explicitly, e.g.
+#   jobs:
+#     ci:
+#       uses: hongyime/theprawnsource/.github/workflows/reusable-ci.yml@v1
+#       with:
+#         run_strict: true
+# Gate scripts come from theprawnsource@v1 cloned at runtime, so callers
+# pick up gate fixes by the rolling v1 tag moving, with no caller edit.
+name: Reusable CI
+
+on:
+  workflow_call:
+    inputs:
+      allow_no_tests:
+        description: Pass when no test runner is detected
+        type: boolean
+        required: false
+        default: false
+      run_strict:
+        description: Also run no-comments and agent-state gates
+        type: boolean
+        required: false
+        default: false
+      advance_green:
+        description: Advance the green branch on push to main when green
+        type: boolean
+        required: false
+        default: true
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # contents: write only so the green-branch push can land; checkout
+    # credentials stay persisted for that push.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Clone factory gates
+        run: git clone --depth 1 --branch v1 https://github.com/hongyime/theprawnsource.git /tmp/theprawnsource
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+      - name: Install gitleaks
+        run: |
+          if ! command -v gitleaks >/dev/null 2>&1; then
+            curl -fsSL -o /tmp/gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+            tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+            sudo install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          fi
+          gitleaks version
+      - name: Gitleaks
+        run: gitleaks detect --source . --redact --no-banner --exit-code 1
+      - name: Merge-conflict markers
+        run: |
+          if git grep -nE '^(<{7}|>{7})([[:space:]]|$)' -- .; then
+            echo "reusable-ci: merge-conflict marker found" >&2
+            exit 1
+          fi
+      - name: Large files over 5 MB
+        run: |
+          fail=0
+          while read -r _mode _type _sha size path; do
+            if [ "$size" -gt 5242880 ]; then
+              echo "reusable-ci: file over 5 MB: $path ($size bytes)" >&2
+              fail=1
+            fi
+          done <<EOF
+          $(git ls-tree -r -l HEAD)
+          EOF
+          exit "$fail"
+      - name: Project tests
+        env:
+          ALLOW_NO_TESTS: ${{ inputs.allow_no_tests }}
+        run: |
+          ran=0
+          if [ -f package.json ] && python3 -c "import json,sys; sys.exit(0 if json.load(open('package.json')).get('scripts',{}).get('test') else 1)"; then
+            if [ -f bun.lockb ] || [ -f bun.lock ]; then
+              npm install -g bun
+              bun install --frozen-lockfile
+              bun run test
+            elif [ -f pnpm-lock.yaml ]; then
+              corepack enable
+              pnpm install --frozen-lockfile
+              pnpm test
+            elif [ -f yarn.lock ]; then
+              corepack enable
+              yarn install --frozen-lockfile
+              yarn test
+            elif [ -f package-lock.json ]; then
+              npm ci
+              npm test
+            else
+              npm install
+              npm test
+            fi
+            ran=1
+          fi
+          if [ -f pytest.ini ] || [ -f conftest.py ] || { [ -f pyproject.toml ] && grep -qs 'pytest' pyproject.toml; } || { [ -f setup.cfg ] && grep -qs 'pytest' setup.cfg; } || { [ -f tox.ini ] && grep -qs 'pytest' tox.ini; }; then
+            python3 -m pip install --disable-pip-version-check pytest
+            python3 -m pytest
+            ran=1
+          elif ls tests/test_*.py >/dev/null 2>&1; then
+            python3 -m unittest discover -s tests
+            ran=1
+          fi
+          if [ -f go.mod ]; then
+            go test ./...
+            ran=1
+          fi
+          if [ -f Cargo.toml ]; then
+            cargo test
+            ran=1
+          fi
+          if [ "$ran" -eq 0 ]; then
+            if [ "$ALLOW_NO_TESTS" = "true" ]; then
+              echo "reusable-ci: no test runner detected; allow_no_tests=true, passing"
+            else
+              echo "reusable-ci: no test runner detected and allow_no_tests=false" >&2
+              exit 1
+            fi
+          fi
+      - name: Anti-weakening gate
+        run: |
+          if git rev-parse --verify --quiet HEAD~1 >/dev/null; then
+            /tmp/theprawnsource/scripts/check-anti-weakening.sh --block
+          else
+            echo "reusable-ci: no parent commit; skipping anti-weakening"
+          fi
+      - name: Strict gates
+        if: inputs.run_strict
+        run: |
+          npm install -g @ast-grep/cli@0.51.4
+          ast-grep --version
+          if git rev-parse --verify --quiet HEAD~1 >/dev/null; then
+            /tmp/theprawnsource/scripts/check-no-comments.sh --range HEAD~1..HEAD
+          else
+            echo "reusable-ci: no parent commit; skipping no-comments range check"
+          fi
+          /tmp/theprawnsource/scripts/check-agent-state.sh
+      - name: Advance green branch
+        if: inputs.advance_green && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: git push origin HEAD:refs/heads/green

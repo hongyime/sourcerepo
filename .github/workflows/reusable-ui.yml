@@ -1,0 +1,92 @@
+# Reusable UI checks (opt-in): calling repos invoke this explicitly, e.g.
+#   jobs:
+#     ui:
+#       uses: hongyime/theprawnsource/.github/workflows/reusable-ui.yml@v1
+# Runs the calling repo's local impeccable 4.9.0 detector and its Playwright
+# tests, each only when configured there; absence skips, never fails.
+name: Reusable UI
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Directory in the calling repo holding the frontend
+        type: string
+        required: false
+        default: .
+      node-version:
+        description: Node.js version for the detector and Playwright
+        type: string
+        required: false
+        default: '24'
+      run-impeccable:
+        description: Run the local impeccable detector when present
+        type: boolean
+        required: false
+        default: true
+      run-playwright:
+        description: Run Playwright tests when a config is present
+        type: boolean
+        required: false
+        default: true
+      install-command:
+        description: Dependency install command; empty auto-detects npm
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    name: UI checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: ${{ inputs.node-version }}
+      - name: Impeccable detector
+        if: inputs.run-impeccable
+        run: |
+          if [ -f .agents/skills/impeccable/scripts/detect.mjs ]; then
+            node .agents/skills/impeccable/scripts/detect.mjs .
+          elif [ -f .agent/skills/impeccable/scripts/detect.mjs ]; then
+            node .agent/skills/impeccable/scripts/detect.mjs .
+          elif command -v impeccable >/dev/null 2>&1; then
+            impeccable detect .
+          else
+            echo "reusable-ui: impeccable not present; skipping detector"
+          fi
+      - name: Install dependencies for Playwright
+        if: inputs.run-playwright
+        env:
+          INSTALL_COMMAND: ${{ inputs.install-command }}
+        run: |
+          if ! ls playwright.config.* >/dev/null 2>&1; then
+            echo "reusable-ui: no playwright.config.*; skipping Playwright"
+            exit 0
+          fi
+          if [ -n "$INSTALL_COMMAND" ]; then
+            eval "$INSTALL_COMMAND"
+          elif [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f package.json ]; then
+            npm install
+          fi
+          npx playwright install --with-deps
+      - name: Playwright tests
+        if: inputs.run-playwright
+        run: |
+          if ls playwright.config.* >/dev/null 2>&1; then
+            npx playwright test
+          else
+            echo "reusable-ui: no playwright.config.*; skipping Playwright"
+          fi
