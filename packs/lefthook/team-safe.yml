@@ -31,4 +31,13 @@ pre-commit:
 pre-push:
   commands:
     anti-weakening-warn:
-      run: scripts/check-anti-weakening.sh --warn
+      run: |
+        script=""
+        for candidate in ./scripts/check-anti-weakening.sh "${PRAWN_PACKS_DIR:-$HOME/.cache/prawn-packs/theprawnsource}/scripts/check-anti-weakening.sh"; do
+          if [ -x "$candidate" ]; then script="$candidate"; break; fi
+        done
+        if [ -z "$script" ]; then
+          echo "team-safe: check-anti-weakening.sh not found locally; CI enforces anti-weakening"
+          exit 0
+        fi
+        "$script" --warn

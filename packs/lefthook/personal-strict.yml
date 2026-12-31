@@ -17,10 +17,37 @@ pre-commit:
             sys.exit(1)
         PY
     no-comments:
-      run: scripts/check-no-comments.sh --staged
+      run: |
+        script=""
+        for candidate in ./scripts/check-no-comments.sh "${PRAWN_PACKS_DIR:-$HOME/.cache/prawn-packs/theprawnsource}/scripts/check-no-comments.sh"; do
+          if [ -x "$candidate" ]; then script="$candidate"; break; fi
+        done
+        if [ -z "$script" ]; then
+          echo "personal-strict: check-no-comments.sh not found; run prawn-doctor.sh --cache-packs" >&2
+          exit 1
+        fi
+        "$script" --staged
     agent-state:
-      run: scripts/check-agent-state.sh
+      run: |
+        script=""
+        for candidate in ./scripts/check-agent-state.sh "${PRAWN_PACKS_DIR:-$HOME/.cache/prawn-packs/theprawnsource}/scripts/check-agent-state.sh"; do
+          if [ -x "$candidate" ]; then script="$candidate"; break; fi
+        done
+        if [ -z "$script" ]; then
+          echo "personal-strict: check-agent-state.sh not found; run prawn-doctor.sh --cache-packs" >&2
+          exit 1
+        fi
+        "$script"
 pre-push:
   commands:
     anti-weakening-block:
-      run: scripts/check-anti-weakening.sh --block
+      run: |
+        script=""
+        for candidate in ./scripts/check-anti-weakening.sh "${PRAWN_PACKS_DIR:-$HOME/.cache/prawn-packs/theprawnsource}/scripts/check-anti-weakening.sh"; do
+          if [ -x "$candidate" ]; then script="$candidate"; break; fi
+        done
+        if [ -z "$script" ]; then
+          echo "personal-strict: check-anti-weakening.sh not found; run prawn-doctor.sh --cache-packs" >&2
+          exit 1
+        fi
+        "$script" --block
