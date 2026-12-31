@@ -48,6 +48,7 @@ MARKER_GLOBS = (".github/workflows/*.yml", ".github/workflows/*.yaml")
 
 GENERATED_PATHS = {
     ".github/workflows/ci.yml",
+    ".github/workflows/factory-ci.yml",
     ".github/workflows/approve-green.yml",
     "lefthook.yml",
 }
@@ -101,6 +102,7 @@ class RepoEntry:
     visibility: str | None = None
     max_file_mb: int | None = None
     skip_tests: bool = False
+    sidecar: bool = False
 
     @property
     def name(self) -> str:
@@ -125,7 +127,7 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
     """Parse the repos.yml subset this tool needs, without a YAML dependency.
 
     Top-level keys are full repo names; only factory_tier, allow_no_tests,
-    visibility, max_file_mb, and skip_tests scalars are read. Descriptions, topics, and nested lists
+    visibility, max_file_mb, skip_tests, and sidecar scalars are read. Descriptions, topics, and nested lists
     are ignored, so quoted colons in descriptions cannot break parsing.
     """
     entries: dict[str, RepoEntry] = {}
@@ -139,7 +141,7 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
         if current is None:
             continue
         field_match = re.match(
-            r"^  (factory_tier|allow_no_tests|visibility|max_file_mb|skip_tests):\s*([^#\s]+)\s*$", line
+            r"^  (factory_tier|allow_no_tests|visibility|max_file_mb|skip_tests|sidecar):\s*([^#\s]+)\s*$", line
         )
         if not field_match:
             continue
@@ -171,6 +173,12 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
                     f"{current.full_name}: skip_tests must be true or false, got {value!r}"
                 )
             current.skip_tests = value.lower() == "true"
+        elif key == "sidecar":
+            if value.lower() not in ("true", "false"):
+                raise ValueError(
+                    f"{current.full_name}: sidecar must be true or false, got {value!r}"
+                )
+            current.sidecar = value.lower() == "true"
     return entries
 
 
@@ -240,6 +248,7 @@ def render_ci(
     run_strict: bool = False,
     max_file_mb: int | None = None,
     skip_tests: bool = False,
+    name: str = "Build Check",
 ) -> str:
     strict = "      run_strict: true\n" if run_strict else ""
     branch = (
@@ -247,7 +256,7 @@ def render_ci(
     )
     ceiling = f"      max_file_mb: {max_file_mb}\n" if max_file_mb is not None else ""
     skip = "      skip_tests: true\n" if skip_tests else ""
-    return f"""name: Build Check
+    return f"""name: {name}
 
 on:
   push:
@@ -316,14 +325,26 @@ def plan_repo_changes(
     # strict gates keeps run_strict; normalization must not weaken it.
     existing_ci = current_text(".github/workflows/ci.yml")
     run_strict = bool(re.search(r"^\s*run_strict:\s*true\s*$", existing_ci, re.M))
-    plan_write(
-        ".github/workflows/ci.yml",
-        render_ci(
-            entry.allow_no_tests, default_branch, run_strict, entry.max_file_mb,
-            entry.skip_tests,
-        ).encode(),
-        "reusable-ci@v1 caller",
-    )
+    if entry.sidecar:
+        # Wave 3 custom-CI repos: factory gates run beside the repo's own
+        # ci.yml, which is never written, deleted, or marker-migrated.
+        plan_write(
+            ".github/workflows/factory-ci.yml",
+            render_ci(
+                entry.allow_no_tests, default_branch, run_strict,
+                entry.max_file_mb, True, name="Factory Check",
+            ).encode(),
+            "reusable-ci@v1 sidecar caller (skip_tests)",
+        )
+    else:
+        plan_write(
+            ".github/workflows/ci.yml",
+            render_ci(
+                entry.allow_no_tests, default_branch, run_strict,
+                entry.max_file_mb, entry.skip_tests,
+            ).encode(),
+            "reusable-ci@v1 caller",
+        )
     plan_write(
         ".github/workflows/approve-green.yml",
         render_approve_green(default_branch).encode(),
@@ -360,6 +381,8 @@ def plan_repo_changes(
         )
     for rel in sorted(set(marker_paths)):
         if rel in GENERATED_PATHS or rel in DELETE_PATHS:
+            continue
+        if entry.sidecar and rel == ".github/workflows/ci.yml":
             continue
         if Path(rel).name.upper().startswith("LICENSE"):
             continue

@@ -291,6 +291,28 @@ class RenderCiTests(unittest.TestCase):
         self.assertTrue(entries["hongyime/ticketremaster-b"].skip_tests)
         self.assertFalse(entries["hongyime/ticketremaster-b"].allow_no_tests)
 
+    def test_sidecar_parsed_and_validated(self):
+        entries = sync.parse_repos_yml(
+            "hongyime/demo:\n  factory_tier: owned-strict\n  sidecar: true\n"
+        )
+        self.assertTrue(entries["hongyime/demo"].sidecar)
+        with self.assertRaises(ValueError):
+            sync.parse_repos_yml(
+                "hongyime/demo:\n  factory_tier: owned-strict\n  sidecar: yes\n"
+            )
+
+    def test_real_sidecar_wave3_set(self):
+        entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())
+        sidecar = {e.name for e in entries.values() if e.sidecar}
+        self.assertEqual(len(sidecar), 24)
+        self.assertNotIn("spritescavenger", sidecar)
+        self.assertEqual(entries["hongyime/sgCertWatch2026"].max_file_mb, 100)
+        self.assertEqual(entries["hongyime/sgSHIOK2026"].max_file_mb, 100)
+        self.assertEqual(entries["hongyime/smucourses"].max_file_mb, 45)
+        self.assertEqual(entries["hongyime/shotsift"].max_file_mb, 15)
+        self.assertEqual(entries["hongyime/uniqlosgproducts"].max_file_mb, 10)
+        self.assertTrue(entries["hongyime/pocketclawd"].skip_tests)
+
     def test_real_allow_no_tests_values_propagate(self):
         entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())
         alpha = entries["hongyime/anywheelsQR2020"]
@@ -332,6 +354,19 @@ class PlanApplyTests(unittest.TestCase):
         changes, warnings = self.plan()
         sync.apply_changes(self.root, changes)
         return changes, warnings
+
+    def test_sidecar_plan_leaves_ci_untouched(self):
+        self.write(".github/workflows/ci.yml", "name: Custom CI # managed via sourcerepo\n")
+        entry = sync.RepoEntry("hongyime/demo", "owned-strict", sidecar=True, max_file_mb=45)
+        changes, warnings = sync.plan_repo_changes(self.root, entry, ROOT)
+        paths = {(c.path, c.action) for c in changes}
+        self.assertNotIn((".github/workflows/ci.yml", "write"), paths)
+        self.assertNotIn((".github/workflows/ci.yml", "delete"), paths)
+        factory = next(c for c in changes if c.path == ".github/workflows/factory-ci.yml")
+        self.assertIn("skip_tests: true", factory.content.decode())
+        self.assertIn("max_file_mb: 45", factory.content.decode())
+        self.assertIn("name: Factory Check", factory.content.decode())
+        self.assertTrue(any(c.path == ".github/workflows/approve-green.yml" for c in changes))
 
     def test_plan_creates_wave0_files(self):
         changes, _ = self.plan()

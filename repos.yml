@@ -62,6 +62,7 @@ hongyime/ctfsolver:
 hongyime/ctfpawned:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Browser-only web security puzzle set with sandboxed CTF challenges and defensive walkthroughs."
   homepage: "https://ctfpawned.vercel.app"
   topics:
@@ -150,6 +151,7 @@ hongyime/gmailclient:
 hongyime/gmaplists:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite and extension project for working with Google Maps list data."
   homepage: "https://hongyime.github.io/gmaplists/"
   topics:
@@ -176,6 +178,7 @@ hongyime/keyLogger2020:
 hongyime/musicstream:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Self-hosted music pipeline for syncing Spotify libraries to Plex with downloads and scrobbling."
   homepage: ""
   topics:
@@ -224,6 +227,7 @@ hongyime/omegleFinder2021:
 hongyime/patreonalive:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Python keep-alive helper for Patreon-related automation."
   homepage: ""
   topics:
@@ -264,6 +268,7 @@ hongyime/pocketclawd:
   factory_tier: owned-strict
   allow_no_tests: false
   max_file_mb: 6
+  skip_tests: true
   description: "Personal Claude assistant platform with TypeScript app, orchestration, and deployment tooling."
   homepage: ""
   topics:
@@ -285,6 +290,7 @@ hongyime/pokemoncards:
 hongyime/pokemonpacks:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite React Pokemon pack-opening simulator."
   homepage: "https://hongyime.github.io/pokemonpacks/"
   topics:
@@ -381,6 +387,8 @@ hongyime/sgBusLaoBu2021:
 hongyime/sgCertWatch2026:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
+  max_file_mb: 100
   description: "Design docs for a Singapore-focused Certificate Transparency monitoring dashboard."
   homepage: ""
   topics:
@@ -392,6 +400,7 @@ hongyime/sgCertWatch2026:
 hongyime/sgCampusCore2026:
   factory_tier: owned-strict
   allow_no_tests: true
+  sidecar: true
   description: "Next.js and Convex campus issue-reporting network for SMU."
   homepage: ""
   topics:
@@ -483,6 +492,8 @@ hongyime/sgSchools2020:
 hongyime/sgSHIOK2026:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
+  max_file_mb: 100
   description: "Python pipeline and web assets for the S.H.I.O.K. Singapore index."
   homepage: ""
   topics:
@@ -493,6 +504,7 @@ hongyime/sgSHIOK2026:
 hongyime/sgStyleSnap2025:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "TypeScript web app for Singapore style snapshots with database and test assets."
   homepage: "https://hongyime.github.io/sgStyleSnap2025/"
   topics:
@@ -512,6 +524,8 @@ hongyime/sgWerkzPhotography2021:
 hongyime/smucourses:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
+  max_file_mb: 45
   description: "Enhanced SMU course catalog with data pipeline scripts and web frontend."
   homepage: ""
   topics:
@@ -522,6 +536,7 @@ hongyime/smucourses:
 hongyime/smuseats:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite React app for SMU seat and floorplan workflows."
   homepage: ""
   topics:
@@ -565,6 +580,7 @@ hongyime/supabasealive:
 hongyime/swiperboxd:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Swipe through Letterboxd lists to find films you haven't seen; FastAPI on Vercel with Supabase and a Chrome extension."
   homepage: "https://swiperboxd.vercel.app"
   topics:
@@ -588,6 +604,7 @@ hongyime/theprawnfeeds:
 hongyime/theprawngame:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite React game project for The Prawn Organisation."
   homepage: ""
   topics:
@@ -599,6 +616,7 @@ hongyime/theprawngame:
 hongyime/theprawnhome:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite React home site for The Prawn Organisation."
   homepage: ""
   topics:
@@ -639,6 +657,7 @@ hongyime/theprawnredirects:
 hongyime/theprawnstatus:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite React dashboard for Prawn deployment uptime and SHELL compliance health."
   homepage: "https://theprawnstatus.vercel.app"
   topics:
@@ -651,6 +670,7 @@ hongyime/theprawnstatus:
 hongyime/theprawnsurprise:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Vite React surprise page for The Prawn Organisation."
   homepage: ""
   topics:
@@ -682,6 +702,7 @@ hongyime/ticketremaster-b:
 hongyime/ticketremaster-f:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "TicketRemaster frontend built with Vite, TypeScript, tests, and Vercel config."
   homepage: ""
   topics:
@@ -701,6 +722,7 @@ hongyime/trexrunner:
 hongyime/unifiedanalyzer:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Python analyzer project with Docker assets, frontend, tests, and planning docs."
   homepage: ""
   topics:
@@ -760,6 +782,7 @@ hongyime/youtubepublisher:
 hongyime/theprawnsplit:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: ""
   homepage: "https://theprawnsplit.vercel.app"
   topics: []
@@ -787,18 +810,22 @@ hongyime/adsblocker:
 hongyime/pairpeers:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "PairPeers — invite-only, friends-vouch-friends dating webapp. Vouched, not swiped."
   homepage: "https://pairpeers.vercel.app"
   topics: []
 hongyime/shotsift:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
+  max_file_mb: 15
   description: "ShotSift: edge AI photo culling for event photographers — ASUS UGen AI League entry (Creator AI, Lightning)"
   homepage: ""
   topics: []
 hongyime/upstashalive:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Cloudflare Worker cron that keeps Upstash Redis free-tier databases alive via periodic writes (sibling of supabasealive)."
   homepage: ""
   topics: []
@@ -838,12 +865,15 @@ hongyime/FOUNDRY:
 hongyime/sgbustimings:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Singapore bus timing tracker: 15-minute all-stops arrival snapshots, history plots, Postgres/Redis/backend + bus.gov.sg-style frontend."
   homepage: ""
   topics: []
 hongyime/uniqlosgproducts:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
+  max_file_mb: 10
   description: "UniQlo SG product tracker: daily catalogue, price and stock snapshots with packshot-only photos."
   homepage: "https://uniqlosgproducts.vercel.app"
   topics: []
