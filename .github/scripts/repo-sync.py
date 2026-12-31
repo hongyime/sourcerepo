@@ -20,7 +20,9 @@ import sys
 import tempfile
 
 SOURCE_REPO = "hongyime/theprawnsource"
-COMMIT_MESSAGE = "chore(config): sync from theprawnsource [skip ci]"
+# No [skip ci]: the sync commit must trigger the new reusable-ci caller so
+# Build Check runs and the green branch advances on a verified commit.
+COMMIT_MESSAGE = "chore(config): sync from theprawnsource"
 
 MARKER_REPLACEMENTS = (
     ("hongyime/sourcerepo", "hongyime/theprawnsource"),

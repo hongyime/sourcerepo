@@ -447,6 +447,10 @@ class CliTests(unittest.TestCase):
         self.assertIn('"--sparse"', source)
         self.assertIn('"sparse-checkout", "set", ".github"', source)
 
+    def test_commit_message_does_not_skip_ci(self):
+        self.assertNotIn("[skip ci]", sync.COMMIT_MESSAGE)
+        self.assertIn("sync from theprawnsource", sync.COMMIT_MESSAGE)
+
     def test_wrapper_delegates_to_repo_sync(self):
         wrapper = (ROOT / ".github/scripts/sync-selected-paths.sh").read_text()
         self.assertIn("repo-sync.py", wrapper)
