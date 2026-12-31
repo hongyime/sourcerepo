@@ -1,6 +1,6 @@
 # STATE
 
-**Updated:** 2026-12-30 SGT
+**Updated:** 2026-12-31 SGT
 **Branch:** `main`
 
 ## VERIFIED
@@ -35,7 +35,7 @@
 
 - Template upgrade (`hongyime/theprawntemplate`) to consume the factory packs
   and reusable workflows.
-- Downstream copies and bare `sourcerepo` managed-marker strings migration.
+- Downstream marker migration: opt-in Wave 0 repo-sync.py ready (owned-strict only, dry-run default); not yet run against downstream repos. Bare `sourcerepo` mentions outside the three managed markers remain.
 
 ## BLOCKED
 

@@ -221,19 +221,14 @@ class BranchHeartbeatTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
-    def test_shared_sync_selects_only_the_opted_in_heartbeat(self):
-        source = (ROOT / ".github/scripts/sync-selected-paths.sh").read_text()
-        start = source.index('    EFFECTIVE_SYNC_ITEMS="${EFFECTIVE_SYNC_ITEMS/.github')
-        end = source.index("\n  fi", start)
-        snippet = source[start:end]
-        shell = "C:/Program Files/Git/bin/bash.exe" if Path("C:/Program Files/Git/bin/bash.exe").exists() else shutil.which("bash")
-        self.assertIsNotNone(shell)
-        original = ".github/workflows/heartbeat.yml|.github/workflows/heartbeat.yml\n.github/workflows/codeql.yml|.github/workflows/codeql.yml"
-        result = subprocess.run([shell, "-c", snippet + '\nprintf "%s" "$EFFECTIVE_SYNC_ITEMS"'], env={**os.environ, "EFFECTIVE_SYNC_ITEMS": original}, capture_output=True, text=True, check=True)
-        self.assertEqual(result.stdout.splitlines(), [
-            ".github/workflow-templates/branch-heartbeat.yml|.github/workflows/heartbeat.yml",
-            ".github/workflows/codeql.yml|.github/workflows/codeql.yml",
-            ".github/scripts/branch-heartbeat.py|.github/scripts/branch-heartbeat.py"])
+    def test_wave0_repo_sync_does_not_manage_heartbeat(self):
+        # The opt-in Wave 0 sync replaced the old all-repos force-sync; it must
+        # not copy heartbeat workflows or scripts into target repos.
+        wrapper = (ROOT / ".github/scripts/sync-selected-paths.sh").read_text()
+        self.assertIn("repo-sync.py", wrapper)
+        source = (ROOT / ".github/scripts/repo-sync.py").read_text()
+        self.assertNotIn("branch-heartbeat", source)
+        self.assertNotIn("workflows/heartbeat.yml", source)
 
     def test_main_vercel_config_must_disable_heartbeat_without_true_wildcards(self):
         with tempfile.TemporaryDirectory() as directory:
