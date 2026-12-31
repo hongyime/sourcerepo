@@ -106,6 +106,7 @@ jobs:
           if [ -f pytest.ini ] || [ -f conftest.py ] || { [ -f pyproject.toml ] && grep -qs 'pytest' pyproject.toml; } || { [ -f setup.cfg ] && grep -qs 'pytest' setup.cfg; } || { [ -f tox.ini ] && grep -qs 'pytest' tox.ini; }; then
             python3 -m pip install --disable-pip-version-check pytest pytest-cov pytest-asyncio
             if [ -f requirements.txt ]; then python3 -m pip install --disable-pip-version-check -r requirements.txt; fi
+            if grep -rqs 'pgvector/pgvector' tests/ 2>/dev/null; then docker pull pgvector/pgvector:pg16; fi
             python3 -m pytest
             ran=1
           elif ls tests/test_*.py >/dev/null 2>&1 || ls test_*.py >/dev/null 2>&1; then
