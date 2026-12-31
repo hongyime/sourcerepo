@@ -16,6 +16,17 @@ SKIP_MARKERS = [
     "@pytest.mark.skip", "unittest.skip", "t.Skip(", "#[ignore]",
 ]
 SELF_EXEMPT = {"scripts/check-anti-weakening.sh", "tests/test_factory_gates.py"}
+SYNC_COMMIT_SUBJECT = "chore(config): sync from theprawnsource"
+SYNC_MANAGED_PATHS = {
+    ".gitattributes", ".gitignore", "lefthook.yml",
+    "AGENTS.md", "agents.md", "CONTRIBUTING.md", "SECURITY.md", "STANDARDS.md",
+    ".github/dependabot.yml", ".github/labels.yml",
+    ".github/pull_request_template.md",
+    ".github/workflows/ci.yml", ".github/workflows/ci.yaml",
+    ".github/workflows/approve-green.yml", ".github/workflows/approve-green.yaml",
+    ".github/workflows/summary.yml", ".github/workflows/summary.yaml",
+    ".github/workflows/greetings.yml", ".github/workflows/greetings.yaml",
+}
 CONFIG_HINTS = ("vitest", "jest", "pytest", "codecov", "coveragerc", "pyproject.toml",
                 "setup.cfg", "tox.ini", "package.json", ".nycrc")
 COVERAGE_RE = re.compile(
@@ -186,8 +197,16 @@ def main(argv):
             elif new < old:
                 violations.append(f"{path}: coverage threshold '{key}' lowered {old:g} -> {new:g}")
 
+    changed = git("diff", "--name-only", base).stdout.splitlines()
+    if not allow_workflow and changed and set(changed) <= SYNC_MANAGED_PATHS:
+        subject = git("log", "-1", "--format=%s", "HEAD").stdout.strip()
+        if subject == SYNC_COMMIT_SUBJECT:
+            # Repo-sync commit touching only managed paths: workflow edits are
+            # the sync itself. Test-count/skip/coverage checks above still apply.
+            allow_workflow = True
+            print("check-anti-weakening: repo-sync commit, managed paths only; "
+                  "workflow edits exempt")
     if not allow_workflow:
-        changed = git("diff", "--name-only", base).stdout.splitlines()
         for path in changed:
             if path.startswith(".github/workflows/") or path == "lefthook.yml" or \
                     path.startswith("packs/lefthook/"):

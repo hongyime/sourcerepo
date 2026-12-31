@@ -144,6 +144,31 @@ class AntiWeakeningTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn(".github/workflows/ci.yml", result.stdout)
 
+    def test_sync_commit_managed_paths_passes(self):
+        self.repo.write(".github/workflows/ci.yml", "name: ci-synced\n")
+        self.repo.write(".github/workflows/approve-green.yml", "name: approve\n")
+        self.repo.write("lefthook.yml", "pre-push:\n")
+        self.repo.write(".gitignore", "lefthook-local.yml\n")
+        self.repo.commit_all("chore(config): sync from theprawnsource")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("repo-sync commit", result.stdout)
+
+    def test_sync_subject_with_unmanaged_workflow_fails(self):
+        self.repo.write(".github/workflows/codeql.yml", "name: codeql\n")
+        self.repo.commit_all("chore(config): sync from theprawnsource")
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(".github/workflows/codeql.yml", result.stdout)
+
+    def test_sync_subject_still_blocks_test_deletion(self):
+        self.repo.write(".github/workflows/ci.yml", "name: ci-synced\n")
+        self.repo.write("tests/test_x.py", "def test_a():\n    assert True\n")
+        self.repo.commit_all("chore(config): sync from theprawnsource")
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("test count dropped", result.stdout)
+
 
 class AgentStateTests(unittest.TestCase):
     def setUp(self):
