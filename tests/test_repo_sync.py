@@ -451,6 +451,11 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("[skip ci]", sync.COMMIT_MESSAGE)
         self.assertIn("sync from theprawnsource", sync.COMMIT_MESSAGE)
 
+    def test_reusable_ci_detects_root_python_tests(self):
+        reusable = (ROOT / ".github/workflows/reusable-ci.yml").read_text()
+        self.assertIn("ls test_*.py", reusable)
+        self.assertIn("pip install --disable-pip-version-check -r requirements.txt", reusable)
+
     def test_wrapper_delegates_to_repo_sync(self):
         wrapper = (ROOT / ".github/scripts/sync-selected-paths.sh").read_text()
         self.assertIn("repo-sync.py", wrapper)

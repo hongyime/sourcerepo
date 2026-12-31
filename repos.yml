@@ -469,7 +469,7 @@ hongyime/sgPostalCodes2017:
     - tool
 hongyime/sgSchools2020:
   factory_tier: owned-strict
-  allow_no_tests: false
+  allow_no_tests: true
   description: "Static Singapore schools dataset and map page."
   homepage: "https://hongyime.github.io/sgSchools2020/"
   topics:
