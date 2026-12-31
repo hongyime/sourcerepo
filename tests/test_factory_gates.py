@@ -126,8 +126,14 @@ class AntiWeakeningTests(unittest.TestCase):
         self.repo.commit_all("skip")
         result = self.check()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn("@pytest.mark.skip", result.stdout)
-        self.assertIn(".skip(", result.stdout)
+        self.assertIn(r"@pytest\.mark\.skip", result.stdout)
+        self.assertIn(r"\.skip\(", result.stdout)
+
+    def test_sys_exit_is_not_xit_marker(self):
+        self.repo.write("lefthook.yml", "run: sys.exit(fail)\n")
+        self.repo.commit_all("chore(config): sync from theprawnsource")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_binary_file_does_not_crash(self):
         target = self.repo.path / "bun.lockb"

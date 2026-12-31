@@ -12,9 +12,10 @@ import sys
 from pathlib import Path
 
 SKIP_MARKERS = [
-    ".skip(", ".only(", "xit(", "xdescribe(",
-    "@pytest.mark.skip", "unittest.skip", "t.Skip(", "#[ignore]",
+    r"\.skip\(", r"\.only\(", r"(?<![A-Za-z])xit\(", r"(?<![A-Za-z])xdescribe\(",
+    r"@pytest\.mark\.skip", r"unittest\.skip", r"t\.Skip\(", r"#\[ignore\]",
 ]
+SKIP_MARKER_RES = [re.compile(m) for m in SKIP_MARKERS]
 SELF_EXEMPT = {"scripts/check-anti-weakening.sh", "tests/test_factory_gates.py"}
 SYNC_COMMIT_SUBJECT = "chore(config): sync from theprawnsource"
 SYNC_MANAGED_PATHS = {
@@ -180,8 +181,8 @@ def main(argv):
         if path in SELF_EXEMPT:
             continue
         for lineno, text in lines:
-            for marker in SKIP_MARKERS:
-                if marker in text:
+            for marker, marker_re in zip(SKIP_MARKERS, SKIP_MARKER_RES):
+                if marker_re.search(text):
                     violations.append(f"{path}:{lineno}: skip/focus marker added: {marker}")
 
     for path in sorted(set(base_files(base)) | set(current_files())):
