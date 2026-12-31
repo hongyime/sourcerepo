@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 
@@ -191,6 +193,51 @@ class GreenApprovalTests(unittest.TestCase):
     def test_blank_reason_fails(self):
         result = self.run_validator("0123456789abcdef0123456789abcdef01234567", "   ")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+
+
+class LefthookPackPosixTests(unittest.TestCase):
+    def pack_commands(self):
+        commands = []
+        for pack in sorted((ROOT / "packs" / "lefthook").glob("*.yml")):
+            config = yaml.safe_load(pack.read_text(encoding="utf-8")) or {}
+            for hook, body in config.items():
+                if not isinstance(body, dict):
+                    continue
+                for name, spec in (body.get("commands") or {}).items():
+                    run = (spec or {}).get("run", "")
+                    if run:
+                        commands.append((pack.name, hook, name, run))
+        return commands
+
+    def test_all_pack_run_commands_are_posix_sh(self):
+        commands = self.pack_commands()
+        self.assertGreaterEqual(len(commands), 14)
+        for pack, hook, name, run in commands:
+            with self.subTest(pack=pack, hook=hook, command=name):
+                result = subprocess.run(["/bin/sh", "-n"], input=run,
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_large_files_executes_under_sh(self):
+        run = next(run for pack, hook, name, run in self.pack_commands()
+                   if pack == "team-safe.yml" and name == "large-files")
+        repo = TempRepo()
+        try:
+            repo.write("seed.txt", "seed\n")
+            repo.commit_all("seed")
+            repo.write("small file.txt", "small\n")
+            repo.git("add", "small file.txt")
+            result = subprocess.run(["/bin/sh", "-c", run], cwd=repo.path,
+                                    env=ENV, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            (repo.path / "big file.bin").write_bytes(b"\0" * 5242881)
+            repo.git("add", "big file.bin")
+            result = subprocess.run(["/bin/sh", "-c", run], cwd=repo.path,
+                                    env=ENV, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("big file.bin", result.stderr)
+        finally:
+            repo.cleanup()
 
 
 if __name__ == "__main__":
