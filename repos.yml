@@ -669,7 +669,8 @@ hongyime/theprawntemplate:
     - tool
 hongyime/ticketremaster-b:
   factory_tier: owned-strict
-  allow_no_tests: true
+  allow_no_tests: false
+  skip_tests: true
   description: "TicketRemaster backend with services, orchestrators, API gateway, and deployment assets."
   homepage: ""
   topics:

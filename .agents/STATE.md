@@ -35,7 +35,7 @@
 
 - Template upgrade (`hongyime/theprawntemplate`) to consume the factory packs
   and reusable workflows.
-- Downstream marker migration: opt-in Wave 0 repo-sync.py (owned-strict only, dry-run default) rolling out in waves; v1.0.12 adds default_branch/max_file_mb inputs for master + legacy-asset repos (Wave 2B/2C). Bare `sourcerepo` mentions outside the three managed markers remain.
+- Downstream marker migration: opt-in Wave 0 repo-sync.py (owned-strict only, dry-run default) rolling out in waves; v1.0.12 adds default_branch/max_file_mb inputs for master + legacy-asset repos (Wave 2B/2C). v1.0.13 adds skip_tests input; ticketremaster-b skip_tests true. Bare `sourcerepo` mentions outside the three managed markers remain.
 
 ## BLOCKED
 

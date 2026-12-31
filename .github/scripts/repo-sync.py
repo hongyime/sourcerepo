@@ -100,6 +100,7 @@ class RepoEntry:
     allow_no_tests: bool = False
     visibility: str | None = None
     max_file_mb: int | None = None
+    skip_tests: bool = False
 
     @property
     def name(self) -> str:
@@ -124,7 +125,7 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
     """Parse the repos.yml subset this tool needs, without a YAML dependency.
 
     Top-level keys are full repo names; only factory_tier, allow_no_tests,
-    visibility, and max_file_mb scalars are read. Descriptions, topics, and nested lists
+    visibility, max_file_mb, and skip_tests scalars are read. Descriptions, topics, and nested lists
     are ignored, so quoted colons in descriptions cannot break parsing.
     """
     entries: dict[str, RepoEntry] = {}
@@ -138,7 +139,7 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
         if current is None:
             continue
         field_match = re.match(
-            r"^  (factory_tier|allow_no_tests|visibility|max_file_mb):\s*([^#\s]+)\s*$", line
+            r"^  (factory_tier|allow_no_tests|visibility|max_file_mb|skip_tests):\s*([^#\s]+)\s*$", line
         )
         if not field_match:
             continue
@@ -164,6 +165,12 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
                     f"{current.full_name}: max_file_mb must be a positive integer, got {value!r}"
                 )
             current.max_file_mb = parsed
+        elif key == "skip_tests":
+            if value.lower() not in ("true", "false"):
+                raise ValueError(
+                    f"{current.full_name}: skip_tests must be true or false, got {value!r}"
+                )
+            current.skip_tests = value.lower() == "true"
     return entries
 
 
@@ -232,12 +239,14 @@ def render_ci(
     default_branch: str = "main",
     run_strict: bool = False,
     max_file_mb: int | None = None,
+    skip_tests: bool = False,
 ) -> str:
     strict = "      run_strict: true\n" if run_strict else ""
     branch = (
         f"      default_branch: {default_branch}\n" if default_branch != "main" else ""
     )
     ceiling = f"      max_file_mb: {max_file_mb}\n" if max_file_mb is not None else ""
+    skip = "      skip_tests: true\n" if skip_tests else ""
     return f"""name: Build Check
 
 on:
@@ -253,7 +262,7 @@ jobs:
     uses: hongyime/theprawnsource/.github/workflows/reusable-ci.yml@v1
     with:
       allow_no_tests: {str(allow_no_tests).lower()}
-{branch}{ceiling}{strict}      advance_green: true
+{branch}{ceiling}{skip}{strict}      advance_green: true
 """
 
 
@@ -310,7 +319,8 @@ def plan_repo_changes(
     plan_write(
         ".github/workflows/ci.yml",
         render_ci(
-            entry.allow_no_tests, default_branch, run_strict, entry.max_file_mb
+            entry.allow_no_tests, default_branch, run_strict, entry.max_file_mb,
+            entry.skip_tests,
         ).encode(),
         "reusable-ci@v1 caller",
     )

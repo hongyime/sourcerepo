@@ -82,7 +82,7 @@ class ParseTests(unittest.TestCase):
         self.assertEqual(entries["hongyime/pocketclawd"].max_file_mb, 6)
         self.assertEqual(entries["hongyime/sgBusLaoBu2021"].max_file_mb, 10)
         self.assertEqual(entries["hongyime/sgNRIC2003"].max_file_mb, 25)
-        self.assertTrue(entries["hongyime/ticketremaster-b"].allow_no_tests)
+        self.assertTrue(entries["hongyime/ticketremaster-b"].skip_tests)
         self.assertTrue(entries["hongyime/playsplendor"].allow_no_tests)
 
     def test_real_repos_yml_tier_counts(self):
@@ -266,6 +266,30 @@ class RenderCiTests(unittest.TestCase):
         self.assertIn("default_branch:", approve)
         self.assertIn("default: 'main'", approve)
         self.assertIn("origin/$DEFAULT_BRANCH", approve)
+
+    def test_skip_tests_input_only_when_declared(self):
+        self.assertIn("skip_tests: true", sync.render_ci(False, skip_tests=True))
+        self.assertNotIn("skip_tests", sync.render_ci(False))
+
+    def test_skip_tests_parsed_and_validated(self):
+        entries = sync.parse_repos_yml(
+            "hongyime/demo:\n  factory_tier: owned-strict\n  skip_tests: true\n"
+        )
+        self.assertTrue(entries["hongyime/demo"].skip_tests)
+        with self.assertRaises(ValueError):
+            sync.parse_repos_yml(
+                "hongyime/demo:\n  factory_tier: owned-strict\n  skip_tests: yes\n"
+            )
+
+    def test_reusable_ci_skip_tests_gate(self):
+        ci = (ROOT / ".github/workflows/reusable-ci.yml").read_text()
+        self.assertIn("skip_tests:", ci)
+        self.assertIn("if: ${{ !inputs.skip_tests }}", ci)
+
+    def test_real_skip_tests_value(self):
+        entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())
+        self.assertTrue(entries["hongyime/ticketremaster-b"].skip_tests)
+        self.assertFalse(entries["hongyime/ticketremaster-b"].allow_no_tests)
 
     def test_real_allow_no_tests_values_propagate(self):
         entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())

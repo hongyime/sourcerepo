@@ -36,6 +36,11 @@ on:
         type: number
         required: false
         default: 5
+      skip_tests:
+        description: Skip the Project tests step (canonical suite runs elsewhere)
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   ci:
@@ -90,6 +95,7 @@ jobs:
           EOF
           exit "$fail"
       - name: Project tests
+        if: ${{ !inputs.skip_tests }}
         env:
           ALLOW_NO_TESTS: ${{ inputs.allow_no_tests }}
         run: |
