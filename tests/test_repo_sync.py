@@ -63,6 +63,28 @@ class ParseTests(unittest.TestCase):
                 "hongyime/x:\n  factory_tier: owned-strict\n  allow_no_tests: maybe\n"
             )
 
+    def test_parse_max_file_mb(self):
+        entries = sync.parse_repos_yml(
+            "hongyime/x:\n  factory_tier: owned-strict\n  max_file_mb: 25\n"
+        )
+        self.assertEqual(entries["hongyime/x"].max_file_mb, 25)
+        self.assertIsNone(sync.parse_repos_yml(FIXTURE_REPOS)["hongyime/alpha"].max_file_mb)
+
+    def test_parse_rejects_invalid_max_file_mb(self):
+        for bad in ("0", "-1", "big", "2.5"):
+            with self.assertRaises(ValueError):
+                sync.parse_repos_yml(
+                    f"hongyime/x:\n  factory_tier: owned-strict\n  max_file_mb: {bad}\n"
+                )
+
+    def test_real_max_file_mb_ceilings(self):
+        entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())
+        self.assertEqual(entries["hongyime/pocketclawd"].max_file_mb, 6)
+        self.assertEqual(entries["hongyime/sgBusLaoBu2021"].max_file_mb, 10)
+        self.assertEqual(entries["hongyime/sgNRIC2003"].max_file_mb, 25)
+        self.assertTrue(entries["hongyime/ticketremaster-b"].allow_no_tests)
+        self.assertTrue(entries["hongyime/playsplendor"].allow_no_tests)
+
     def test_real_repos_yml_tier_counts(self):
         entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())
         tiers = [e.factory_tier for e in entries.values()]
@@ -217,6 +239,33 @@ class RenderCiTests(unittest.TestCase):
     def test_run_strict_rendered_only_when_enabled(self):
         self.assertIn("run_strict: true", sync.render_ci(False, run_strict=True))
         self.assertNotIn("run_strict", sync.render_ci(False))
+
+    def test_default_branch_input_only_for_non_main(self):
+        self.assertIn("default_branch: master", sync.render_ci(False, "master"))
+        self.assertNotIn("default_branch:", sync.render_ci(False, "main"))
+        self.assertNotIn("default_branch:", sync.render_ci(False))
+
+    def test_max_file_mb_input_only_when_declared(self):
+        self.assertIn("max_file_mb: 25", sync.render_ci(False, max_file_mb=25))
+        self.assertNotIn("max_file_mb", sync.render_ci(False))
+
+    def test_approve_green_default_branch_input(self):
+        self.assertIn("default_branch: master", sync.render_approve_green("master"))
+        self.assertNotIn("default_branch:", sync.render_approve_green("main"))
+        self.assertEqual(sync.APPROVE_GREEN_YML, sync.render_approve_green())
+
+    def test_reusable_workflows_declare_new_inputs(self):
+        ci = (ROOT / ".github/workflows/reusable-ci.yml").read_text()
+        self.assertIn("default_branch:", ci)
+        self.assertIn("default: 'main'", ci)
+        self.assertIn("max_file_mb:", ci)
+        self.assertIn("default: 5", ci)
+        self.assertIn("inputs.default_branch", ci)
+        self.assertIn("inputs.max_file_mb", ci)
+        approve = (ROOT / ".github/workflows/reusable-approve-green.yml").read_text()
+        self.assertIn("default_branch:", approve)
+        self.assertIn("default: 'main'", approve)
+        self.assertIn("origin/$DEFAULT_BRANCH", approve)
 
     def test_real_allow_no_tests_values_propagate(self):
         entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())

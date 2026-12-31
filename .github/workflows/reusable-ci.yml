@@ -22,10 +22,20 @@ on:
         required: false
         default: false
       advance_green:
-        description: Advance the green branch on push to main when green
+        description: Advance the green branch on push to the default branch when green
         type: boolean
         required: false
         default: true
+      default_branch:
+        description: Default branch green advances from
+        type: string
+        required: false
+        default: 'main'
+      max_file_mb:
+        description: Large-files gate ceiling in MB
+        type: number
+        required: false
+        default: 5
 
 jobs:
   ci:
@@ -64,12 +74,15 @@ jobs:
             echo "reusable-ci: merge-conflict marker found" >&2
             exit 1
           fi
-      - name: Large files over 5 MB
+      - name: Large files gate
+        env:
+          MAX_FILE_MB: ${{ inputs.max_file_mb }}
         run: |
+          limit=$(python3 -c "import os; print(int(float(os.environ['MAX_FILE_MB']) * 1048576))")
           fail=0
           while read -r _mode _type _sha size path; do
-            if [ "$size" -gt 5242880 ]; then
-              echo "reusable-ci: file over 5 MB: $path ($size bytes)" >&2
+            if [ "$size" -gt "$limit" ]; then
+              echo "reusable-ci: file over ${MAX_FILE_MB} MB: $path ($size bytes)" >&2
               fail=1
             fi
           done <<EOF
@@ -150,5 +163,5 @@ jobs:
           fi
           /tmp/theprawnsource/scripts/check-agent-state.sh
       - name: Advance green branch
-        if: inputs.advance_green && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: inputs.advance_green && github.event_name == 'push' && github.ref == format('refs/heads/{0}', inputs.default_branch)
         run: git push origin HEAD:refs/heads/green

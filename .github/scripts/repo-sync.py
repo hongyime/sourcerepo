@@ -58,13 +58,19 @@ DELETE_PATHS = (
     ".github/workflows/greetings.yaml",
 )
 
-APPROVE_GREEN_YML = """name: Approve Green
+def render_approve_green(default_branch: str = "main") -> str:
+    # Non-main repos pass default_branch so green ancestry checks target
+    # their real default branch; main repos keep the historical caller.
+    branch = (
+        f"      default_branch: {default_branch}\n" if default_branch != "main" else ""
+    )
+    return f"""name: Approve Green
 
 on:
   workflow_dispatch:
     inputs:
       commit_sha:
-        description: Full 40-hex SHA on main to promote to green
+        description: Full 40-hex SHA on the default branch to promote to green
         type: string
         required: true
       reason:
@@ -79,9 +85,12 @@ jobs:
   approve-green:
     uses: hongyime/theprawnsource/.github/workflows/reusable-approve-green.yml@v1
     with:
-      commit_sha: ${{ inputs.commit_sha }}
-      reason: ${{ inputs.reason }}
-"""
+      commit_sha: ${{{{ inputs.commit_sha }}}}
+      reason: ${{{{ inputs.reason }}}}
+{branch}"""
+
+
+APPROVE_GREEN_YML = render_approve_green()
 
 
 @dataclass
@@ -90,6 +99,7 @@ class RepoEntry:
     factory_tier: str | None = None
     allow_no_tests: bool = False
     visibility: str | None = None
+    max_file_mb: int | None = None
 
     @property
     def name(self) -> str:
@@ -114,7 +124,7 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
     """Parse the repos.yml subset this tool needs, without a YAML dependency.
 
     Top-level keys are full repo names; only factory_tier, allow_no_tests,
-    and visibility scalars are read. Descriptions, topics, and nested lists
+    visibility, and max_file_mb scalars are read. Descriptions, topics, and nested lists
     are ignored, so quoted colons in descriptions cannot break parsing.
     """
     entries: dict[str, RepoEntry] = {}
@@ -128,7 +138,7 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
         if current is None:
             continue
         field_match = re.match(
-            r"^  (factory_tier|allow_no_tests|visibility):\s*([^#\s]+)\s*$", line
+            r"^  (factory_tier|allow_no_tests|visibility|max_file_mb):\s*([^#\s]+)\s*$", line
         )
         if not field_match:
             continue
@@ -144,6 +154,16 @@ def parse_repos_yml(text: str) -> dict[str, RepoEntry]:
                     f"{current.full_name}: allow_no_tests must be true or false, got {value!r}"
                 )
             current.allow_no_tests = value.lower() == "true"
+        elif key == "max_file_mb":
+            try:
+                parsed = int(value)
+            except ValueError:
+                parsed = 0
+            if parsed <= 0:
+                raise ValueError(
+                    f"{current.full_name}: max_file_mb must be a positive integer, got {value!r}"
+                )
+            current.max_file_mb = parsed
     return entries
 
 
@@ -208,9 +228,16 @@ def migrate_markers(text: str) -> tuple[str, int]:
 
 
 def render_ci(
-    allow_no_tests: bool, default_branch: str = "main", run_strict: bool = False
+    allow_no_tests: bool,
+    default_branch: str = "main",
+    run_strict: bool = False,
+    max_file_mb: int | None = None,
 ) -> str:
     strict = "      run_strict: true\n" if run_strict else ""
+    branch = (
+        f"      default_branch: {default_branch}\n" if default_branch != "main" else ""
+    )
+    ceiling = f"      max_file_mb: {max_file_mb}\n" if max_file_mb is not None else ""
     return f"""name: Build Check
 
 on:
@@ -226,7 +253,7 @@ jobs:
     uses: hongyime/theprawnsource/.github/workflows/reusable-ci.yml@v1
     with:
       allow_no_tests: {str(allow_no_tests).lower()}
-{strict}      advance_green: true
+{branch}{ceiling}{strict}      advance_green: true
 """
 
 
@@ -282,12 +309,14 @@ def plan_repo_changes(
     run_strict = bool(re.search(r"^\s*run_strict:\s*true\s*$", existing_ci, re.M))
     plan_write(
         ".github/workflows/ci.yml",
-        render_ci(entry.allow_no_tests, default_branch, run_strict).encode(),
+        render_ci(
+            entry.allow_no_tests, default_branch, run_strict, entry.max_file_mb
+        ).encode(),
         "reusable-ci@v1 caller",
     )
     plan_write(
         ".github/workflows/approve-green.yml",
-        APPROVE_GREEN_YML.encode(),
+        render_approve_green(default_branch).encode(),
         "reusable-approve-green@v1 caller",
     )
     lefthook = (source_root / "packs/lefthook/team-safe.yml").read_bytes()

@@ -1,5 +1,5 @@
 # Reusable green approval (opt-in): manually advance the green release
-# branch to a known-good commit on main, e.g. from a workflow_dispatch
+# branch to a known-good commit on the default branch, e.g. from a workflow_dispatch
 # caller passing commit_sha + reason. Maintainer-only.
 name: Reusable Approve Green
 
@@ -7,13 +7,18 @@ on:
   workflow_call:
     inputs:
       commit_sha:
-        description: Full 40-hex SHA on main to promote to green
+        description: Full 40-hex SHA on the default branch to promote to green
         type: string
         required: true
       reason:
         description: Why this commit is being promoted
         type: string
         required: true
+      default_branch:
+        description: Default branch the commit must be an ancestor of
+        type: string
+        required: false
+        default: 'main'
 
 jobs:
   approve-green:
@@ -28,6 +33,7 @@ jobs:
       COMMIT_SHA: ${{ inputs.commit_sha }}
       REASON: ${{ inputs.reason }}
       TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+      DEFAULT_BRANCH: ${{ inputs.default_branch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -42,11 +48,11 @@ jobs:
             echo "reusable-approve-green: triggering actor '$TRIGGERING_ACTOR' is not bryanseah234" >&2
             exit 1
           fi
-      - name: Verify commit is on main
+      - name: Verify commit is on the default branch
         run: |
-          git fetch origin main
-          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
-            echo "reusable-approve-green: $COMMIT_SHA is not an ancestor of origin/main" >&2
+          git fetch origin "$DEFAULT_BRANCH"
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" "origin/$DEFAULT_BRANCH"; then
+            echo "reusable-approve-green: $COMMIT_SHA is not an ancestor of origin/$DEFAULT_BRANCH" >&2
             exit 1
           fi
       - name: Advance green branch

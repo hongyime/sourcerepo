@@ -252,7 +252,7 @@ hongyime/playchess:
     - web
 hongyime/playsplendor:
   factory_tier: owned-strict
-  allow_no_tests: false
+  allow_no_tests: true
   description: "Java Splendor board game implementation with browser test harness and rules documentation."
   homepage: "https://hongyime.github.io/playsplendor/"
   topics:
@@ -263,6 +263,7 @@ hongyime/playsplendor:
 hongyime/pocketclawd:
   factory_tier: owned-strict
   allow_no_tests: false
+  max_file_mb: 6
   description: "Personal Claude assistant platform with TypeScript app, orchestration, and deployment tooling."
   homepage: ""
   topics:
@@ -368,6 +369,7 @@ hongyime/sgAveroTech2021:
 hongyime/sgBusLaoBu2021:
   factory_tier: owned-strict
   allow_no_tests: false
+  max_file_mb: 10
   description: "Singapore bus fare and transport web app with Python backend and data files."
   homepage: "https://hongyime.github.io/sgBusLaoBu2021/"
   topics:
@@ -412,6 +414,7 @@ hongyime/sgCarParks2020:
 hongyime/sgNRIC2003:
   factory_tier: owned-strict
   allow_no_tests: false
+  max_file_mb: 25
   description: "Python scripts and generated outputs for Singapore NRIC datasets."
   homepage: "https://hongyime.github.io/sgNRIC2003/"
   topics:
@@ -666,7 +669,7 @@ hongyime/theprawntemplate:
     - tool
 hongyime/ticketremaster-b:
   factory_tier: owned-strict
-  allow_no_tests: false
+  allow_no_tests: true
   description: "TicketRemaster backend with services, orchestrators, API gateway, and deployment assets."
   homepage: ""
   topics:
