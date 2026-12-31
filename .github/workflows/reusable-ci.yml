@@ -110,7 +110,8 @@ jobs:
             ran=1
           elif ls tests/test_*.py >/dev/null 2>&1 || ls test_*.py >/dev/null 2>&1; then
             if [ -f requirements.txt ]; then python3 -m pip install --disable-pip-version-check -r requirements.txt; fi
-            python3 -m unittest discover
+            if ls tests/test_*.py >/dev/null 2>&1; then python3 -m unittest discover -s tests; fi
+            if ls test_*.py >/dev/null 2>&1; then python3 -m unittest discover -p 'test_*.py'; fi
             ran=1
           fi
           if [ -f go.mod ]; then
