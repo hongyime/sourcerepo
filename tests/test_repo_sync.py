@@ -441,6 +441,12 @@ class CliTests(unittest.TestCase):
         result = self.run_cli("--dry-run", "--apply")
         self.assertEqual(result.returncode, 2)
 
+    def test_live_clone_is_blobless_sparse(self):
+        source = SCRIPT.read_text()
+        self.assertIn('"--filter=blob:none"', source)
+        self.assertIn('"--sparse"', source)
+        self.assertIn('"sparse-checkout", "set", ".github"', source)
+
     def test_wrapper_delegates_to_repo_sync(self):
         wrapper = (ROOT / ".github/scripts/sync-selected-paths.sh").read_text()
         self.assertIn("repo-sync.py", wrapper)

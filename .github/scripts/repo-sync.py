@@ -382,11 +382,21 @@ def sync_one_live(
     default_branch = metadata.get(entry.full_name, {}).get("default_branch") or "main"
     with tempfile.TemporaryDirectory(prefix="prawn-repo-sync-") as tmp:
         checkout = Path(tmp) / entry.name
+        # Blobless sparse clone: only root files + .github/ are ever read or
+        # written, so multi-GB asset repos stay cheap to plan and apply.
         clone = _run(
-            ["gh", "repo", "clone", entry.full_name, str(checkout), "--", "--depth", "1"]
+            [
+                "gh", "repo", "clone", entry.full_name, str(checkout), "--",
+                "--depth", "1", "--filter=blob:none", "--sparse",
+            ]
         )
         if clone.returncode != 0:
             return [], [], f"clone failed: {clone.stderr.strip()[:300]}"
+        sparse = _run(
+            ["git", "-C", str(checkout), "sparse-checkout", "set", ".github"]
+        )
+        if sparse.returncode != 0:
+            return [], [], f"sparse-checkout failed: {sparse.stderr.strip()[:300]}"
         changes, warnings = plan_repo_changes(
             checkout, entry, source_root, default_branch
         )
