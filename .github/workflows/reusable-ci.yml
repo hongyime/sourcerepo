@@ -104,7 +104,7 @@ jobs:
             ran=1
           fi
           if [ -f pytest.ini ] || [ -f conftest.py ] || { [ -f pyproject.toml ] && grep -qs 'pytest' pyproject.toml; } || { [ -f setup.cfg ] && grep -qs 'pytest' setup.cfg; } || { [ -f tox.ini ] && grep -qs 'pytest' tox.ini; }; then
-            python3 -m pip install --disable-pip-version-check pytest pytest-cov
+            python3 -m pip install --disable-pip-version-check pytest pytest-cov pytest-asyncio
             if [ -f requirements.txt ]; then python3 -m pip install --disable-pip-version-check -r requirements.txt; fi
             python3 -m pytest
             ran=1
