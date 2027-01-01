@@ -203,7 +203,7 @@ def main(argv):
         # Explicit human approval trailer on any commit in base..HEAD
         # (PR merge commits carry branch commits in range; squash merges
         # preserve the trailer in the merge commit message).
-        bodies = git("log", "--format=%B%x00", f"{base}..HEAD").stdout
+        bodies = git("log", "--format=%B%x00", f"{base}..HEAD").stdout.replace("\x00", "\n")
         if re.search(r"(?im)^Prawn-Workflow-Edit:\s*approved\s*$", bodies):
             allow_workflow = True
             print("check-anti-weakening: Prawn-Workflow-Edit trailer found; "

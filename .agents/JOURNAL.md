@@ -94,3 +94,4 @@ Local validation: 16 merge-policy/CI-ownership regression tests pass. Four chang
 - 2027-01-01 sidecar marker scope: sidecar:true never marker-migrates any .github/workflows/* file (sgbustimings sync commit tripped anti-weakening via db-migrate/rollup/watchdog marker edits). Gate stays strict. 152 tests OK.
 - 2027-01-01 heavy batch onboarded sidecar:true (piixesicons, pokemoncards, spritescavenger); sidecar set 24 -> 27.
 - 2027-01-01 v1.0.15: anti-weakening explicit approval trailer `Prawn-Workflow-Edit: approved` on any commit in base..HEAD (env vars unreachable from reusable-ci callers; PR merge + squash-merge both covered). .gitleaks.toml deliberately NOT added to SYNC_MANAGED_PATHS per Bryan.
+- 2027-01-01 v1.0.16: trailer regex NUL separator broke `$` anchor on squash-merge HEAD (PR run passed, push run blocked); strip NULs before matching.
