@@ -131,6 +131,8 @@ hongyime/facetracker:
 hongyime/FORGE:
   factory_tier: owned-strict
   allow_no_tests: false
+  # Go test suite requires Postgres service owned by canonical build-and-test.yml
+  skip_tests: true
   description: "Python toolkit with CLI scripts, services, migrations, and tests; fuller purpose unclear."
   homepage: ""
   topics:
