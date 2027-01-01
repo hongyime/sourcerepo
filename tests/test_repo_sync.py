@@ -357,11 +357,13 @@ class PlanApplyTests(unittest.TestCase):
 
     def test_sidecar_plan_leaves_ci_untouched(self):
         self.write(".github/workflows/ci.yml", "name: Custom CI # managed via sourcerepo\n")
+        self.write(".github/workflows/custom.yml", "name: Custom # managed via sourcerepo\n")
         entry = sync.RepoEntry("hongyime/demo", "owned-strict", sidecar=True, max_file_mb=45)
         changes, warnings = sync.plan_repo_changes(self.root, entry, ROOT)
         paths = {(c.path, c.action) for c in changes}
         self.assertNotIn((".github/workflows/ci.yml", "write"), paths)
         self.assertNotIn((".github/workflows/ci.yml", "delete"), paths)
+        self.assertNotIn((".github/workflows/custom.yml", "write"), paths)
         factory = next(c for c in changes if c.path == ".github/workflows/factory-ci.yml")
         self.assertIn("skip_tests: true", factory.content.decode())
         self.assertIn("max_file_mb: 45", factory.content.decode())

@@ -382,7 +382,9 @@ def plan_repo_changes(
     for rel in sorted(set(marker_paths)):
         if rel in GENERATED_PATHS or rel in DELETE_PATHS:
             continue
-        if entry.sidecar and rel == ".github/workflows/ci.yml":
+        if entry.sidecar and rel.startswith(".github/workflows/"):
+            # Sidecar repos keep every existing workflow byte-identical;
+            # marker migration there trips the anti-weakening gate.
             continue
         if Path(rel).name.upper().startswith("LICENSE"):
             continue
