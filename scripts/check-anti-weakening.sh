@@ -199,6 +199,16 @@ def main(argv):
             elif new < old:
                 violations.append(f"{path}: coverage threshold '{key}' lowered {old:g} -> {new:g}")
 
+    if not allow_workflow:
+        # Explicit human approval trailer on any commit in base..HEAD
+        # (PR merge commits carry branch commits in range; squash merges
+        # preserve the trailer in the merge commit message).
+        bodies = git("log", "--format=%B%x00", f"{base}..HEAD").stdout
+        if re.search(r"(?im)^Prawn-Workflow-Edit:\s*approved\s*$", bodies):
+            allow_workflow = True
+            print("check-anti-weakening: Prawn-Workflow-Edit trailer found; "
+                  "workflow edits exempt")
+
     changed = git("diff", "--name-only", base).stdout.splitlines()
     if not allow_workflow and changed and set(changed) <= SYNC_MANAGED_PATHS:
         subject = git("log", "-1", "--format=%s", "HEAD").stdout.strip()

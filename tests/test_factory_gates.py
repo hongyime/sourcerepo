@@ -176,6 +176,13 @@ class AntiWeakeningTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("repo-sync commit", result.stdout)
 
+    def test_workflow_edit_trailer_passes(self):
+        self.repo.write(".github/workflows/codeql.yml", "name: codeql\n")
+        self.repo.commit_all("ci: add codeql\n\nPrawn-Workflow-Edit: approved")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("trailer", result.stdout)
+
     def test_sync_subject_with_unmanaged_workflow_fails(self):
         self.repo.write(".github/workflows/codeql.yml", "name: codeql\n")
         self.repo.commit_all("chore(config): sync from theprawnsource")
