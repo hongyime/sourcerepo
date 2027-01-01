@@ -160,6 +160,22 @@ class AntiWeakeningTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("repo-sync commit", result.stdout)
 
+    def test_sidecar_sync_commit_passes(self):
+        # Wave 3 sidecar: factory-ci + approve-green added, legacy
+        # summary/greetings deleted, existing ci.yml untouched.
+        self.repo.write(".github/workflows/summary.yml", "name: summary\n")
+        self.repo.write(".github/workflows/greetings.yml", "name: greetings\n")
+        self.repo.commit_all("base legacy workflows")
+        self.repo.write(".github/workflows/factory-ci.yml", "name: Factory Check\n")
+        self.repo.write(".github/workflows/approve-green.yml", "name: approve\n")
+        self.repo.write("lefthook.yml", "pre-push:\n")
+        self.repo.git("rm", "-q", ".github/workflows/summary.yml",
+                      ".github/workflows/greetings.yml")
+        self.repo.commit_all("chore(config): sync from theprawnsource")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("repo-sync commit", result.stdout)
+
     def test_sync_subject_with_unmanaged_workflow_fails(self):
         self.repo.write(".github/workflows/codeql.yml", "name: codeql\n")
         self.repo.commit_all("chore(config): sync from theprawnsource")

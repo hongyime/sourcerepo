@@ -24,6 +24,7 @@ SYNC_MANAGED_PATHS = {
     ".github/dependabot.yml", ".github/labels.yml",
     ".github/pull_request_template.md",
     ".github/workflows/ci.yml", ".github/workflows/ci.yaml",
+    ".github/workflows/factory-ci.yml", ".github/workflows/factory-ci.yaml",
     ".github/workflows/approve-green.yml", ".github/workflows/approve-green.yaml",
     ".github/workflows/summary.yml", ".github/workflows/summary.yaml",
     ".github/workflows/greetings.yml", ".github/workflows/greetings.yaml",
