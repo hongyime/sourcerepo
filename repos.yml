@@ -238,6 +238,7 @@ hongyime/patreonalive:
 hongyime/piixesicons:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Python scraper for downloading icon image assets."
   homepage: ""
   topics:
@@ -280,6 +281,7 @@ hongyime/pocketclawd:
 hongyime/pokemoncards:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Python scraper for Pokemon card and set metadata."
   homepage: ""
   topics:
@@ -557,6 +559,7 @@ hongyime/theprawnsource:
 hongyime/spritescavenger:
   factory_tier: owned-strict
   allow_no_tests: false
+  sidecar: true
   description: "Next.js Sprite Scavenger web app with tests and static assets."
   homepage: ""
   topics:

@@ -304,8 +304,8 @@ class RenderCiTests(unittest.TestCase):
     def test_real_sidecar_wave3_set(self):
         entries = sync.parse_repos_yml((ROOT / "repos.yml").read_text())
         sidecar = {e.name for e in entries.values() if e.sidecar}
-        self.assertEqual(len(sidecar), 24)
-        self.assertNotIn("spritescavenger", sidecar)
+        self.assertEqual(len(sidecar), 27)
+        self.assertTrue({"piixesicons", "pokemoncards", "spritescavenger"} <= sidecar)
         self.assertEqual(entries["hongyime/sgCertWatch2026"].max_file_mb, 100)
         self.assertEqual(entries["hongyime/sgSHIOK2026"].max_file_mb, 100)
         self.assertEqual(entries["hongyime/smucourses"].max_file_mb, 45)
