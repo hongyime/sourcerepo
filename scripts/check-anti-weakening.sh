@@ -164,9 +164,27 @@ def main(argv):
 
     violations = []
 
-    base_count = sum(count_tests(p, base_content(base, p)) for p in base_files(base))
+    # Only test-countable / coverage-config files need content reads;
+    # reading every tracked file (e.g. thousands of PNGs) timed out CI.
+    def countable(path):
+        ext = Path(path).suffix.lower()
+        return ext == ".rs" or (ext in (".py", ".js", ".jsx", ".ts", ".tsx",
+                                        ".mjs", ".cjs", ".go", ".java", ".kt",
+                                        ".kts", ".swift", ".cs")
+                                and is_test_path(path))
+
+    def coverage_candidate(path):
+        name = Path(path).name.lower()
+        return any(hint in name for hint in CONFIG_HINTS)
+
+    base_list = base_files(base)
+    current_list = current_files()
+    base_count = sum(count_tests(p, base_content(base, p))
+                     for p in base_list if countable(p))
     current_count = 0
-    for p in current_files():
+    for p in current_list:
+        if not countable(p):
+            continue
         fp = Path(p)
         if fp.is_file():
             current_count += count_tests(p, fp.read_text(encoding="utf-8", errors="replace"))
@@ -186,7 +204,9 @@ def main(argv):
                 if marker_re.search(text):
                     violations.append(f"{path}:{lineno}: skip/focus marker added: {marker}")
 
-    for path in sorted(set(base_files(base)) | set(current_files())):
+    for path in sorted(set(base_list) | set(current_list)):
+        if not coverage_candidate(path):
+            continue
         before = coverage_values(path, base_content(base, path))
         if not before:
             continue

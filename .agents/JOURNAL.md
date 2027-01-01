@@ -95,3 +95,4 @@ Local validation: 16 merge-policy/CI-ownership regression tests pass. Four chang
 - 2027-01-01 heavy batch onboarded sidecar:true (piixesicons, pokemoncards, spritescavenger); sidecar set 24 -> 27.
 - 2027-01-01 v1.0.15: anti-weakening explicit approval trailer `Prawn-Workflow-Edit: approved` on any commit in base..HEAD (env vars unreachable from reusable-ci callers; PR merge + squash-merge both covered). .gitleaks.toml deliberately NOT added to SYNC_MANAGED_PATHS per Bryan.
 - 2027-01-01 v1.0.16: trailer regex NUL separator broke `$` anchor on squash-merge HEAD (PR run passed, push run blocked); strip NULs before matching.
+- 2027-01-01 v1.0.17: anti-weakening perf - only read test-countable/coverage-config files (anywheelsQR2020 gate timed out 30m reading thousands of output PNGs via git show per file). Semantics unchanged.
